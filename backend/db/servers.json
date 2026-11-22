@@ -1,0 +1,13 @@
+{
+  "Servers": {
+    "1": {
+      "Name": "Diversiones Case",
+      "Group": "Servers",
+      "Host": "db",
+      "Port": 5432,
+      "MaintenanceDB": "diversiones_case",
+      "Username": "sqlpad",
+      "SSLMode": "prefer"
+    }
+  }
+}
