@@ -4,6 +4,7 @@ import { TarjetaProducto } from "./components/TarjetaProducto";
 import { DetalleProducto } from "./components/DetalleProducto";
 import type { Producto } from "./components/Interfaces/producto";
 import IconoUsuario from "./components/IconoUsuario";
+import CrearCuenta from "./components/CrearCuenta";
 
 export default function App() {
   const [productos, setProductos] = useState<Producto[]>([]);
@@ -11,6 +12,7 @@ export default function App() {
   const [irARenta, setIrARenta] = useState(false);
   const [cargando, setCargando] = useState(true);
   const [error, setError] = useState("");
+  const [vista, setVista] = useState<"catalogo" | "crearCuenta">("catalogo");
 
   useEffect(() => {
     const controlador = new AbortController();
@@ -52,11 +54,16 @@ export default function App() {
 
   if (cargando) return <main className="estado_pagina">Cargando productos...</main>;
   if (error) return <main className="estado_pagina">No se pudieron cargar los productos: {error}</main>;
+  if (vista === "crearCuenta") {return (
+    <><IconoUsuario onCrearCuenta={() => setVista("crearCuenta")} />
+      <CrearCuenta onVolver={() => setVista("catalogo")} /></>
+  );
+}
 
   return (
     
     <main className="catalogo">
-      <IconoUsuario />
+      <IconoUsuario onCrearCuenta={() => setVista("crearCuenta")} />
       <h1>productos</h1>
 
       {productos.length === 0 ? (
