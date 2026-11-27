@@ -98,7 +98,12 @@ export function DetalleProducto({
           ) : (
             <div className="selector_renta">
               <h3>Selecciona fecha y hora de renta</h3>
-
+              <DatePicker 
+              selected={fechaEvento} 
+              onChange={(date) => setFechaEvento(date)} 
+              inline 
+              minDate={new Date()}
+              />
               <button type="button" disabled={!fechaRenta} onClick={confirmarRenta}>
                 Confirmar renta
               </button>
