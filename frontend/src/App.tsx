@@ -3,6 +3,7 @@ import "./styles/Style1.css";
 import { TarjetaProducto } from "./components/TarjetaProducto";
 import { DetalleProducto } from "./components/DetalleProducto";
 import type { Producto } from "./components/Interfaces/producto";
+import IconoUsuario from "./components/IconoUsuario";
 
 export default function App() {
   const [productos, setProductos] = useState<Producto[]>([]);
@@ -53,7 +54,9 @@ export default function App() {
   if (error) return <main className="estado_pagina">No se pudieron cargar los productos: {error}</main>;
 
   return (
+    
     <main className="catalogo">
+      <IconoUsuario />
       <h1>productos</h1>
 
       {productos.length === 0 ? (
@@ -77,6 +80,7 @@ export default function App() {
           onClose={cerrarProducto}
         />
       )}
+
     </main>
   );
 }
