@@ -5,6 +5,7 @@ import { DetalleProducto } from "./components/DetalleProducto";
 import type { Producto } from "./components/Interfaces/producto";
 import IconoUsuario from "./components/IconoUsuario";
 import CrearCuenta from "./components/CrearCuenta";
+import IniciarSesion from "./components/IniciarSesion";
 
 export default function App() {
   const [productos, setProductos] = useState<Producto[]>([]);
@@ -12,7 +13,8 @@ export default function App() {
   const [irARenta, setIrARenta] = useState(false);
   const [cargando, setCargando] = useState(true);
   const [error, setError] = useState("");
-  const [vista, setVista] = useState<"catalogo" | "crearCuenta">("catalogo");
+  const [vista, setVista] = useState<"catalogo" | "crearCuenta" | "iniciarSesion">("catalogo");
+  const [sesionIniciada, setSesionIniciada] = useState(false);
 
   useEffect(() => {
     const controlador = new AbortController();
@@ -54,40 +56,57 @@ export default function App() {
 
   if (cargando) return <main className="estado_pagina">Cargando productos...</main>;
   if (error) return <main className="estado_pagina">No se pudieron cargar los productos: {error}</main>;
-  if (vista === "crearCuenta") {return (
-    <><IconoUsuario onCrearCuenta={() => setVista("crearCuenta")} />
-      <CrearCuenta onVolver={() => setVista("catalogo")} /></>
-  );
-}
 
   return (
-    
     <main className="catalogo">
-      <IconoUsuario onCrearCuenta={() => setVista("crearCuenta")} />
-      <h1>productos</h1>
+      <IconoUsuario
+        sesionIniciada={sesionIniciada}
+        onCrearCuenta={() => setVista("crearCuenta")}
+        onIniciarSesion={() => setVista("iniciarSesion")}
+        onCerrarSesion={() => setSesionIniciada(false)}
+      />
 
-      {productos.length === 0 ? (
-        <p>No hay productos disponibles.</p>
-      ) : (
-        <div className="contenedor_productos">
-          {productos.map((producto) => (
-            <TarjetaProducto
-              key={producto.ID}
-              producto={producto}
-              onOpen={abrirProducto}
-            />
-          ))}
-        </div>
+      {vista === "crearCuenta" && (
+        <CrearCuenta onVolver={() => setVista("catalogo")} />
       )}
 
-      {productoSeleccionado && (
-        <DetalleProducto
-          producto={productoSeleccionado}
-          irARenta={irARenta}
-          onClose={cerrarProducto}
+      {vista === "iniciarSesion" && (
+        <IniciarSesion
+          onVolver={() => setVista("catalogo")}
+          onExito={() => {
+            setSesionIniciada(true);
+            setVista("catalogo");
+          }}
         />
       )}
 
+      {vista === "catalogo" && (
+        <>
+          <h1>productos</h1>
+
+          {productos.length === 0 ? (
+            <p>No hay productos disponibles.</p>
+          ) : (
+            <div className="contenedor_productos">
+              {productos.map((producto) => (
+                <TarjetaProducto
+                  key={producto.ID}
+                  producto={producto}
+                  onOpen={abrirProducto}
+                />
+              ))}
+            </div>
+          )}
+
+          {productoSeleccionado && (
+            <DetalleProducto
+              producto={productoSeleccionado}
+              irARenta={irARenta}
+              onClose={cerrarProducto}
+            />
+          )}
+        </>
+      )}
     </main>
   );
 }

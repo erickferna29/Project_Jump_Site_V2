@@ -1,6 +1,16 @@
 import { useState } from "react";
 
-function IconoUsuario({ onCrearCuenta }: { onCrearCuenta: () => void }) {
+function IconoUsuario({
+  sesionIniciada,
+  onCrearCuenta,
+  onIniciarSesion,
+  onCerrarSesion,
+}: {
+  sesionIniciada: boolean;
+  onCrearCuenta: () => void;
+  onIniciarSesion: () => void;
+  onCerrarSesion: () => void;
+}) {
   const [abierto, setAbierto] = useState(false);
 
   return (
@@ -9,14 +19,38 @@ function IconoUsuario({ onCrearCuenta }: { onCrearCuenta: () => void }) {
 
       {abierto && (
         <div>
-          <button onClick={() => {
-              onCrearCuenta();
-              setAbierto(false);
-            }}
-          >
-            Crear cuenta
-          </button>
-          <button>Iniciar sesión</button>
+          {!sesionIniciada && (
+            <>
+              <button
+                onClick={() => {
+                  onCrearCuenta();
+                  setAbierto(false);
+                }}
+              >
+                Crear cuenta
+              </button>
+
+              <button
+                onClick={() => {
+                  onIniciarSesion();
+                  setAbierto(false);
+                }}
+              >
+                Iniciar sesión
+              </button>
+            </>
+          )}
+
+          {sesionIniciada && (
+            <button
+              onClick={() => {
+                onCerrarSesion();
+                setAbierto(false);
+              }}
+            >
+              Cerrar sesión
+            </button>
+          )}
         </div>
       )}
     </div>
