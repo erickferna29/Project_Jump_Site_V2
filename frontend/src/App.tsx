@@ -6,6 +6,8 @@ import type { Producto } from "./components/Interfaces/producto";
 import IconoUsuario from "./components/IconoUsuario";
 import CrearCuenta from "./components/CrearCuenta";
 import IniciarSesion from "./components/IniciarSesion";
+import MenuLateral from "./components/MenuLateral";
+import VistaCategoria from "./components/VistaCategoria";
 
 export default function App() {
   const [productos, setProductos] = useState<Producto[]>([]);
@@ -15,7 +17,7 @@ export default function App() {
   const [error, setError] = useState("");
   const [carrito, setCarrito] = useState<{ producto: Producto; fechaRenta: Date; cantidad: number }[]>([]);
   const [mostrarCarrito, setMostrarCarrito] = useState(false);
-  const [vista, setVista] = useState<"catalogo" | "crearCuenta" | "iniciarSesion">("catalogo");
+  const [vista, setVista] = useState<"catalogo" | "crearCuenta" | "iniciarSesion" | "categoria">("catalogo");
   const [sesionIniciada, setSesionIniciada] = useState(false);
 
   useEffect(() => {
@@ -82,9 +84,12 @@ export default function App() {
   }
   if (cargando) return <main className="estado_pagina">Cargando productos...</main>;
   if (error) return <main className="estado_pagina">No se pudieron cargar los productos: {error}</main>;
+  
 
   return (
     <main className="catalogo">
+
+      <MenuLateral onCategorias={() => setVista("categoria")} />
 
       <button type="button" onClick={() => setMostrarCarrito((prev) => !prev)}>
         Carrito ({carrito.reduce((acc, item) => acc + item.cantidad, 0)})
@@ -152,6 +157,10 @@ export default function App() {
             setVista("catalogo");
           }}
         />
+      )}
+
+      {vista === "categoria" && (
+      <VistaCategoria onVolver={() => setVista("catalogo")} />
       )}
 
       {vista === "catalogo" && (
