@@ -6,6 +6,7 @@ import type { Producto } from "./components/Interfaces/producto";
 import IconoUsuario from "./components/IconoUsuario";
 import CrearCuenta from "./components/CrearCuenta";
 import IniciarSesion from "./components/IniciarSesion";
+import MenuLateral from "./components/MenuLateral";
 
 export default function App() {
   const [productos, setProductos] = useState<Producto[]>([]);
@@ -85,6 +86,8 @@ export default function App() {
 
   return (
     <main className="catalogo">
+
+      <MenuLateral />
 
       <button type="button" onClick={() => setMostrarCarrito((prev) => !prev)}>
         Carrito ({carrito.reduce((acc, item) => acc + item.cantidad, 0)})
