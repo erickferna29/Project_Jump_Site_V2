@@ -3,4 +3,4 @@ WORKDIR /app
 COPY package*.json ./
 RUN npm install
 COPY . .
-CMD ["npx", "tsx", "consultasBD.ts"]
+CMD ["./node_modules/.bin/tsx", "consultasBD.ts"]
