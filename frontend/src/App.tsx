@@ -9,6 +9,7 @@ import IniciarSesion from "./components/IniciarSesion";
 import MenuLateral from "./components/MenuLateral";
 import VistaCategoria from "./components/VistaCategoria";
 import VistaOfertas from "./components/VistaOfertas";
+import BarraBusqueda from "./components/BarraBusqueda";
 
 export default function App() {
   const [productos, setProductos] = useState<Producto[]>([]);
@@ -93,6 +94,8 @@ export default function App() {
       <MenuLateral onCategorias={() => setVista("categoria")}
       onOfertas={() => setVista("ofertas")}
       />
+
+      <BarraBusqueda />
 
       <button type="button" onClick={() => setMostrarCarrito((prev) => !prev)}>
         Carrito ({carrito.reduce((acc, item) => acc + item.cantidad, 0)})
