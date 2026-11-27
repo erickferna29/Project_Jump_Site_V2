@@ -1,6 +1,6 @@
 import { useState } from "react";
 
-function MenuLateral() {
+function MenuLateral({ onCategorias }: { onCategorias: () => void }) {
   const [abierto, setAbierto] = useState(false);
 
   return (
@@ -9,7 +9,14 @@ function MenuLateral() {
 
       {abierto && (
         <div>
-          <button>Categorias</button>
+          <button
+            onClick={() => {
+              onCategorias();
+              setAbierto(false);
+            }}
+          >
+            Categorías
+          </button>
           <button>Ofertas</button>
         </div>
       )}
