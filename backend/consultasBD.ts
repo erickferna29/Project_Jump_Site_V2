@@ -4,13 +4,24 @@ import cors from "cors";
 import { pool } from "./conexionBD";
 
 const app = express();
-app.use(cors()); 
+app.use(cors());
 app.use(express.json());
 
-//funcion que obtiene todos datos
-app.get("/api/datos", async (_req, res) => {
+app.get("/api/datos", async (req, res) => {
   try {
-    const result = await pool.query('Select * from "Productos"');
+    const ordenes: Record<string, string> = {
+      nombre_asc: '"Nombre" ASC',
+      nombre_desc: '"Nombre" DESC',
+      precio_asc: 'CAST("Precio" AS NUMERIC) ASC',
+      precio_desc: 'CAST("Precio" AS NUMERIC) DESC',
+    };
+
+    const ordenParam = String(req.query.orden ?? "nombre_asc");
+    const orderByClause = ordenes[ordenParam] ?? '"Nombre" ASC';
+
+    const query = `SELECT * FROM "Productos" ORDER BY ${orderByClause}`;
+    const result = await pool.query(query);
+
     res.json(result.rows);
   } catch (error) {
     console.error("Error en consulta:", error);
@@ -18,10 +29,7 @@ app.get("/api/datos", async (_req, res) => {
   }
 });
 
-//apuntar a un puerto 
 const PORT = process.env.PORT || 4000;
-
-
 app.listen(PORT, () => {
   console.log(`Backend corriendo en http://localhost:${PORT}`);
 });
