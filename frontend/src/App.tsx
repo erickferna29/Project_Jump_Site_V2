@@ -13,6 +13,8 @@ export default function App() {
   const [irARenta, setIrARenta] = useState(false);
   const [cargando, setCargando] = useState(true);
   const [error, setError] = useState("");
+  const [carrito, setCarrito] = useState<{ producto: Producto; fechaRenta: Date; cantidad: number }[]>([]);
+  const [mostrarCarrito, setMostrarCarrito] = useState(false);
   const [vista, setVista] = useState<"catalogo" | "crearCuenta" | "iniciarSesion">("catalogo");
   const [sesionIniciada, setSesionIniciada] = useState(false);
 
@@ -54,11 +56,106 @@ export default function App() {
     setIrARenta(false);
   }
 
+  function agregarAlCarrito(producto: Producto, fechaRenta: Date) {
+    setCarrito((prev) => {
+      const idx = prev.findIndex(
+        (item) =>
+          item.producto.ID === producto.ID &&
+          item.fechaRenta.getTime() === fechaRenta.getTime()
+      );
+      if (idx > -1) {
+        const copia = [...prev];
+        copia[idx] = { ...copia[idx], cantidad: copia[idx].cantidad + 1 };
+        return copia;
+      }
+      return [...prev, { producto, fechaRenta, cantidad: 1 }];
+    });
+  }
+
+  function quitarDelCarrito(productoId: Producto["ID"], timestamp: number) {
+    setCarrito((prev) =>
+      prev.filter(
+        (item) =>
+          !(item.producto.ID === productoId && item.fechaRenta.getTime() === timestamp)
+      )
+    );
+  }
   if (cargando) return <main className="estado_pagina">Cargando productos...</main>;
   if (error) return <main className="estado_pagina">No se pudieron cargar los productos: {error}</main>;
 
   return (
     <main className="catalogo">
+
+      <button type="button" onClick={() => setMostrarCarrito((prev) => !prev)}>
+        Carrito ({carrito.reduce((acc, item) => acc + item.cantidad, 0)})
+      </button>
+      {mostrarCarrito && (
+        <div>
+          {carrito.length === 0 ? (
+            <p>Carrito vacío</p>
+          ) : (
+            <>
+              <ul>
+                {carrito.map((item) => (
+                  <li key={`${item.producto.ID}-${item.fechaRenta.getTime()}`}>
+                    {item.producto.Nombre} - {item.fechaRenta.toLocaleString("es-MX")} - $
+                    {Number(item.producto.Precio) * item.cantidad}{" "}
+                    <button
+                      type="button"
+                      onClick={() =>
+                        quitarDelCarrito(item.producto.ID, item.fechaRenta.getTime())
+                      }
+                    >
+                      X
+                    </button>
+                  </li>
+                ))}
+              </ul>
+
+              <p>
+                Total: $
+                {carrito.reduce(
+                  (acc, item) => acc + Number(item.producto.Precio) * item.cantidad,
+                  0
+                )}
+              </p>
+
+              <button
+                type="button"
+                onClick={() => {
+                  console.log("Confirmar renta:", carrito);
+                }}
+              >
+                Confirmar renta
+              </button>
+            </>
+          )}
+        </div>
+      )}
+      <h1>productos</h1>
+
+      
+      {productos.length === 0 ? (
+        <p>No hay productos disponibles.</p>
+      ) : (
+        <div className="contenedor_productos">
+          {productos.map((producto) => (
+            <TarjetaProducto
+              key={producto.ID}
+              producto={producto}
+              onOpen={abrirProducto}
+            />
+          ))}
+        </div>
+      )}
+
+      {productoSeleccionado && (
+      <DetalleProducto
+        producto={productoSeleccionado}
+        irARenta={irARenta}
+        onClose={cerrarProducto}
+        onAgregarAlCarrito={agregarAlCarrito}
+      />
       <IconoUsuario
         sesionIniciada={sesionIniciada}
         onCrearCuenta={() => setVista("crearCuenta")}
