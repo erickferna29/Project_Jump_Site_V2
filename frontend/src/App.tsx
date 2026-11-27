@@ -132,37 +132,14 @@ export default function App() {
           )}
         </div>
       )}
-      <h1>productos</h1>
-
       
-      {productos.length === 0 ? (
-        <p>No hay productos disponibles.</p>
-      ) : (
-        <div className="contenedor_productos">
-          {productos.map((producto) => (
-            <TarjetaProducto
-              key={producto.ID}
-              producto={producto}
-              onOpen={abrirProducto}
-            />
-          ))}
-        </div>
-      )}
-
-      {productoSeleccionado && (
-      <DetalleProducto
-        producto={productoSeleccionado}
-        irARenta={irARenta}
-        onClose={cerrarProducto}
-        onAgregarAlCarrito={agregarAlCarrito}
-      />
       <IconoUsuario
         sesionIniciada={sesionIniciada}
         onCrearCuenta={() => setVista("crearCuenta")}
         onIniciarSesion={() => setVista("iniciarSesion")}
         onCerrarSesion={() => setSesionIniciada(false)}
       />
-
+      
       {vista === "crearCuenta" && (
         <CrearCuenta onVolver={() => setVista("catalogo")} />
       )}
@@ -194,12 +171,12 @@ export default function App() {
               ))}
             </div>
           )}
-
           {productoSeleccionado && (
             <DetalleProducto
               producto={productoSeleccionado}
               irARenta={irARenta}
               onClose={cerrarProducto}
+              onAgregarAlCarrito={agregarAlCarrito}
             />
           )}
         </>
