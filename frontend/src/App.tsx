@@ -19,15 +19,21 @@ export default function App() {
   const [mostrarCarrito, setMostrarCarrito] = useState(false);
   const [vista, setVista] = useState<"catalogo" | "crearCuenta" | "iniciarSesion" | "categoria">("catalogo");
   const [sesionIniciada, setSesionIniciada] = useState(false);
-
+  const [orden, setOrden] = useState("Nombre");
+ 
   useEffect(() => {
     const controlador = new AbortController();
 
     async function cargarProductos() {
       try {
-        const respuesta = await fetch("http://localhost:4000/api/datos", {
-          signal: controlador.signal,
-        });
+        setCargando(true);
+        setError("");
+
+        const params = new URLSearchParams({ orden });
+        const respuesta = await fetch(
+          `http://localhost:4000/api/datos?${params.toString()}`,
+          { signal: controlador.signal }
+        );
 
         if (!respuesta.ok) {
           throw new Error(`La API respondió con estado ${respuesta.status}`);
@@ -46,7 +52,7 @@ export default function App() {
 
     cargarProductos();
     return () => controlador.abort();
-  }, []);
+}, [orden]);
 
   function abrirProducto(producto: Producto, renta = false) {
     setProductoSeleccionado(producto);
@@ -167,6 +173,20 @@ export default function App() {
         <>
           <h1>productos</h1>
 
+          <div className="filtros_orden">
+            <label htmlFor="ordenar-por">Ordenar por:</label>
+            <select
+              id="ordenar-por"
+              value={orden}
+              onChange={(e) => setOrden(e.target.value)}
+            >
+              <option value="nombre_asc">Nombre(A-z)</option>
+              <option value="nombre_desc">Nombre(Z-a)</option>
+              <option value="precio_asc">Precio(Menor a Mayor)</option>
+              <option value="precio_desc">Precio(Mayor a menor)</option>
+            </select>
+
+          </div>
           {productos.length === 0 ? (
             <p>No hay productos disponibles.</p>
           ) : (
