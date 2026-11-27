@@ -11,7 +11,7 @@ interface DetalleProductoProps {
   producto: Producto;
   irARenta: boolean;
   onClose: () => void;
-}
+  onAgregarAlCarrito: (producto: Producto, fechaRenta: Date) => void;}
 
 function rutaImagen(imagen: string): string {
   if (!imagen){ 
@@ -27,6 +27,7 @@ export function DetalleProducto({
   producto,
   irARenta,
   onClose,
+  onAgregarAlCarrito,
 }: DetalleProductoProps) {
   const imagenes = [
     producto.Imagen1,
@@ -51,12 +52,15 @@ export function DetalleProducto({
     setImagenActual((actual) => (actual + direccion + imagenes.length) % imagenes.length);
   }
 
-  function confirmarRenta() {
+  function agregarCarrito() {
     if (!fechaRenta) {
       return
     };
 
-    alert(`Solicitud de Renta: ${producto.Nombre}\n en la Fecha: ${fechaRenta.toLocaleString("es-MX")}`);
+    onAgregarAlCarrito(producto, fechaRenta);
+    onClose();
+
+    alert("El producto se agrego al carrito");
     onClose();
   }
 
@@ -106,13 +110,8 @@ export function DetalleProducto({
           <p><strong>Medidas:</strong> {producto.Medidas}</p>
           <p><strong>Categoría:</strong> {producto.categorias}</p>
 
-          {!mostrarRenta ? (
-            <button type="button" className="btnComprar" onClick={() => setMostrarRenta(true)}>
-              Rentar
-            </button>
-          ) : (
             <div className="selector_renta">
-              <h3>Fecha y hora de renta</h3>
+              <h3>Seleccione fecha y hora de renta para Verificar Disponibilidad</h3>
 
               <div
                 className="contenedor_calendario"
@@ -134,14 +133,13 @@ export function DetalleProducto({
 
               <button
                 type="button"
-                className="btnConfirmar"
+                className="btnAgregarCarrito"
                 disabled={!fechaRenta}
-                onClick={confirmarRenta}
+                onClick={agregarCarrito}
               >
-                Confirmar renta
+                Agregar Carrito
               </button>
             </div>
-          )}
         </div>
       </section>
     </div>

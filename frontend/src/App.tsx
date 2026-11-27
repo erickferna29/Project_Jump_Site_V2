@@ -6,6 +6,8 @@ import type { Producto } from "./components/Interfaces/producto";
 import IconoUsuario from "./components/IconoUsuario";
 import CrearCuenta from "./components/CrearCuenta";
 import IniciarSesion from "./components/IniciarSesion";
+import MenuLateral from "./components/MenuLateral";
+import VistaCategoria from "./components/VistaCategoria";
 
 export default function App() {
   const [productos, setProductos] = useState<Producto[]>([]);
@@ -13,17 +15,25 @@ export default function App() {
   const [irARenta, setIrARenta] = useState(false);
   const [cargando, setCargando] = useState(true);
   const [error, setError] = useState("");
-  const [vista, setVista] = useState<"catalogo" | "crearCuenta" | "iniciarSesion">("catalogo");
+  const [carrito, setCarrito] = useState<{ producto: Producto; fechaRenta: Date; cantidad: number }[]>([]);
+  const [mostrarCarrito, setMostrarCarrito] = useState(false);
+  const [vista, setVista] = useState<"catalogo" | "crearCuenta" | "iniciarSesion" | "categoria">("catalogo");
   const [sesionIniciada, setSesionIniciada] = useState(false);
-
+  const [orden, setOrden] = useState("Nombre");
+ 
   useEffect(() => {
     const controlador = new AbortController();
 
     async function cargarProductos() {
       try {
-        const respuesta = await fetch("http://localhost:4000/api/datos", {
-          signal: controlador.signal,
-        });
+        setCargando(true);
+        setError("");
+
+        const params = new URLSearchParams({ orden });
+        const respuesta = await fetch(
+          `http://localhost:4000/api/datos?${params.toString()}`,
+          { signal: controlador.signal }
+        );
 
         if (!respuesta.ok) {
           throw new Error(`La API respondió con estado ${respuesta.status}`);
@@ -42,7 +52,7 @@ export default function App() {
 
     cargarProductos();
     return () => controlador.abort();
-  }, []);
+}, [orden]);
 
   function abrirProducto(producto: Producto, renta = false) {
     setProductoSeleccionado(producto);
@@ -54,18 +64,93 @@ export default function App() {
     setIrARenta(false);
   }
 
+  function agregarAlCarrito(producto: Producto, fechaRenta: Date) {
+    setCarrito((prev) => {
+      const idx = prev.findIndex(
+        (item) =>
+          item.producto.ID === producto.ID &&
+          item.fechaRenta.getTime() === fechaRenta.getTime()
+      );
+      if (idx > -1) {
+        const copia = [...prev];
+        copia[idx] = { ...copia[idx], cantidad: copia[idx].cantidad + 1 };
+        return copia;
+      }
+      return [...prev, { producto, fechaRenta, cantidad: 1 }];
+    });
+  }
+
+  function quitarDelCarrito(productoId: Producto["ID"], timestamp: number) {
+    setCarrito((prev) =>
+      prev.filter(
+        (item) =>
+          !(item.producto.ID === productoId && item.fechaRenta.getTime() === timestamp)
+      )
+    );
+  }
   if (cargando) return <main className="estado_pagina">Cargando productos...</main>;
   if (error) return <main className="estado_pagina">No se pudieron cargar los productos: {error}</main>;
+  
 
   return (
     <main className="catalogo">
+
+      <MenuLateral onCategorias={() => setVista("categoria")} />
+
+      <button type="button" onClick={() => setMostrarCarrito((prev) => !prev)}>
+        Carrito ({carrito.reduce((acc, item) => acc + item.cantidad, 0)})
+      </button>
+      {mostrarCarrito && (
+        <div>
+          {carrito.length === 0 ? (
+            <p>Carrito vacío</p>
+          ) : (
+            <>
+              <ul>
+                {carrito.map((item) => (
+                  <li key={`${item.producto.ID}-${item.fechaRenta.getTime()}`}>
+                    {item.producto.Nombre} - {item.fechaRenta.toLocaleString("es-MX")} - $
+                    {Number(item.producto.Precio) * item.cantidad}{" "}
+                    <button
+                      type="button"
+                      onClick={() =>
+                        quitarDelCarrito(item.producto.ID, item.fechaRenta.getTime())
+                      }
+                    >
+                      X
+                    </button>
+                  </li>
+                ))}
+              </ul>
+
+              <p>
+                Total: $
+                {carrito.reduce(
+                  (acc, item) => acc + Number(item.producto.Precio) * item.cantidad,
+                  0
+                )}
+              </p>
+
+              <button
+                type="button"
+                onClick={() => {
+                  console.log("Confirmar renta:", carrito);
+                }}
+              >
+                Confirmar renta
+              </button>
+            </>
+          )}
+        </div>
+      )}
+      
       <IconoUsuario
         sesionIniciada={sesionIniciada}
         onCrearCuenta={() => setVista("crearCuenta")}
         onIniciarSesion={() => setVista("iniciarSesion")}
         onCerrarSesion={() => setSesionIniciada(false)}
       />
-
+      
       {vista === "crearCuenta" && (
         <CrearCuenta onVolver={() => setVista("catalogo")} />
       )}
@@ -80,10 +165,28 @@ export default function App() {
         />
       )}
 
+      {vista === "categoria" && (
+      <VistaCategoria onVolver={() => setVista("catalogo")} />
+      )}
+
       {vista === "catalogo" && (
         <>
           <h1>productos</h1>
 
+          <div className="filtros_orden">
+            <label htmlFor="ordenar-por">Ordenar por:</label>
+            <select
+              id="ordenar-por"
+              value={orden}
+              onChange={(e) => setOrden(e.target.value)}
+            >
+              <option value="nombre_asc">Nombre(A-z)</option>
+              <option value="nombre_desc">Nombre(Z-a)</option>
+              <option value="precio_asc">Precio(Menor a Mayor)</option>
+              <option value="precio_desc">Precio(Mayor a menor)</option>
+            </select>
+
+          </div>
           {productos.length === 0 ? (
             <p>No hay productos disponibles.</p>
           ) : (
@@ -97,16 +200,32 @@ export default function App() {
               ))}
             </div>
           )}
-
           {productoSeleccionado && (
             <DetalleProducto
               producto={productoSeleccionado}
               irARenta={irARenta}
               onClose={cerrarProducto}
+              onAgregarAlCarrito={agregarAlCarrito}
             />
           )}
         </>
       )}
+      <footer className="footer_redes">
+        <a
+          href="https://www.instagram.com/diversiones_case?knvt=MWFtY29xcG8wOXBzdA=="
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          Instagram
+        </a>
+        <a
+          href="https://www.facebook.com/share/19rJY3epYu/"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          Facebook
+        </a>
+      </footer>
     </main>
   );
 }
