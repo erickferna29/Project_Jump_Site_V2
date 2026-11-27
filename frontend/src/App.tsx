@@ -8,6 +8,8 @@ import CrearCuenta from "./components/CrearCuenta";
 import IniciarSesion from "./components/IniciarSesion";
 import MenuLateral from "./components/MenuLateral";
 import VistaCategoria from "./components/VistaCategoria";
+import VistaOfertas from "./components/VistaOfertas";
+import BarraBusqueda from "./components/BarraBusqueda";
 
 export default function App() {
   const [productos, setProductos] = useState<Producto[]>([]);
@@ -17,7 +19,7 @@ export default function App() {
   const [error, setError] = useState("");
   const [carrito, setCarrito] = useState<{ producto: Producto; fechaRenta: Date; cantidad: number }[]>([]);
   const [mostrarCarrito, setMostrarCarrito] = useState(false);
-  const [vista, setVista] = useState<"catalogo" | "crearCuenta" | "iniciarSesion" | "categoria">("catalogo");
+  const [vista, setVista] = useState<"catalogo" | "crearCuenta" | "iniciarSesion" | "categoria" | "ofertas">("catalogo");
   const [sesionIniciada, setSesionIniciada] = useState(false);
   const [orden, setOrden] = useState("Nombre");
  
@@ -95,7 +97,11 @@ export default function App() {
   return (
     <main className="catalogo">
 
-      <MenuLateral onCategorias={() => setVista("categoria")} />
+      <MenuLateral onCategorias={() => setVista("categoria")}
+      onOfertas={() => setVista("ofertas")}
+      />
+
+      <BarraBusqueda />
 
       <button type="button" onClick={() => setMostrarCarrito((prev) => !prev)}>
         Carrito ({carrito.reduce((acc, item) => acc + item.cantidad, 0)})
@@ -167,6 +173,10 @@ export default function App() {
 
       {vista === "categoria" && (
       <VistaCategoria onVolver={() => setVista("catalogo")} />
+      )}
+
+      {vista === "ofertas" && (
+      <VistaOfertas onVolver={() => setVista("catalogo")} />
       )}
 
       {vista === "catalogo" && (
