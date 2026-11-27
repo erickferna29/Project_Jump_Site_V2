@@ -181,6 +181,22 @@ export default function App() {
           )}
         </>
       )}
+      <footer className="footer_redes">
+        <a
+          href="https://www.instagram.com/diversiones_case?knvt=MWFtY29xcG8wOXBzdA=="
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          Instagram
+        </a>
+        <a
+          href="https://www.facebook.com/share/19rJY3epYu/"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          Facebook
+        </a>
+      </footer>
     </main>
   );
 }
