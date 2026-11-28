@@ -314,6 +314,7 @@ export default function App() {
         >
           Facebook
         </a>
+        <h3>®Todos los Derechos Reservados 2026</h3>
       </footer>
        <Anuncio mensaje={anuncio} />
     </main>
