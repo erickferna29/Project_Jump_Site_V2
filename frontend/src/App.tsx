@@ -10,6 +10,7 @@ import MenuLateral from "./components/MenuLateral";
 import VistaCategoria from "./components/VistaCategoria";
 import VistaOfertas from "./components/VistaOfertas";
 import BarraBusqueda from "./components/BarraBusqueda";
+import BarraSuperior from "./components/BarraSuperior";
 
 export default function App() {
   const [productos, setProductos] = useState<Producto[]>([]);
@@ -97,6 +98,8 @@ export default function App() {
   return (
     <main className="catalogo">
 
+      <BarraSuperior>
+        
       <MenuLateral onCategorias={() => setVista("categoria")}
       onOfertas={() => setVista("ofertas")}
       />
@@ -157,6 +160,8 @@ export default function App() {
         onCerrarSesion={() => setSesionIniciada(false)}
       />
       
+      </BarraSuperior>
+
       {vista === "crearCuenta" && (
         <CrearCuenta onVolver={() => setVista("catalogo")} />
       )}
