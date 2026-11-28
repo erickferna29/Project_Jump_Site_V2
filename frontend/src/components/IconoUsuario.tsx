@@ -2,26 +2,29 @@ import { useState } from "react";
 
 function IconoUsuario({
   sesionIniciada,
+  rol,
   onCrearCuenta,
   onIniciarSesion,
+  onVerAdmin,
   onVerPerfil,
   onCerrarSesion,
 }: {
   sesionIniciada: boolean;
   onCrearCuenta: () => void;
   onIniciarSesion: () => void;
+  onVerAdmin: () => void;
   onVerPerfil: () => void;
   onCerrarSesion: () => void;
+  rol: "cliente" | "admin" | null;
 }) {
   const [abierto, setAbierto] = useState(false);
-
   const usuarioGuardado = localStorage.getItem("usuario");
   const usuario = usuarioGuardado ? JSON.parse(usuarioGuardado) : null;
 
   return (
     <div>
       <button type="button" onClick={() => setAbierto((prev) => !prev)}>
-        {sesionIniciada && usuario?.Nombre ? usuario.Nombre : "Usuario"}
+        {sesionIniciada && usuario?.Nombre ? `${usuario.Nombre}${rol === "admin" ? " (Admin)" : ""}` : "Usuario"}
         </button>
 
       {abierto && (
@@ -48,29 +51,41 @@ function IconoUsuario({
                 Iniciar sesión
               </button>
             </>
-          ) : (
-          <>
-            <button
-              type="button"
-              onClick={() => {
-                onVerPerfil();
-                setAbierto(false);
-              }}
-            >
-              Mi Perfil
-            </button>
-          
-          <button
-            type="button"
-            onClick={() => {
-              onCerrarSesion();
-              setAbierto(false);
-            }}
-          >
-            Cerrar sesión
-          </button>
-          </>
-        )}
+            ) : (
+            <>
+              {rol === "admin" && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    onVerAdmin();
+                    setAbierto(false);
+                  }}
+                >
+                  Ver Admin
+                </button>
+              )}
+
+              <button
+                type="button"
+                onClick={() => {
+                  onVerPerfil();
+                  setAbierto(false);
+                }}
+              >
+                Mi Perfil
+              </button>
+
+              <button
+                type="button"
+                onClick={() => {
+                  onCerrarSesion();
+                  setAbierto(false);
+                }}
+              >
+                Cerrar sesión
+              </button>
+            </>
+          )}
         </div>
       )}
     </div>

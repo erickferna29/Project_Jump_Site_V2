@@ -22,8 +22,11 @@ export default function App() {
   const [error, setError] = useState("");
   const [carrito, setCarrito] = useState<{ producto: Producto; fechaRenta: Date; cantidad: number }[]>([]);
   const [mostrarCarrito, setMostrarCarrito] = useState(false);
-  const [vista, setVista] = useState<"catalogo" | "crearCuenta" | "iniciarSesion" | "perfil" | "categoria" | "ofertas">("catalogo");
-  const [sesionIniciada, setSesionIniciada] = useState(false);
+  const [vista, setVista] = useState<"catalogo" | "crearCuenta" | "iniciarSesion" | "perfil" | "categoria" | "ofertas" | "admin">("catalogo");
+  const [sesionIniciada, setSesionIniciada] = useState(() => Boolean(localStorage.getItem("usuario")));
+  const [rol, setRol] = useState<"cliente" | "admin" | null>(() => {
+  const r = localStorage.getItem("rol");
+  return r === "admin" || r === "cliente" ? r : null;});
   const [orden, setOrden] = useState("Nombre");
   const [anuncio, setAnuncio] = useState("");
   const temporizador = useRef<number | undefined>(undefined);
@@ -102,6 +105,13 @@ export default function App() {
   if (cargando) return <main className="estado_pagina">Cargando productos...</main>;
   if (error) return <main className="estado_pagina">No se pudieron cargar los productos: {error}</main>;
   
+  function cerrarSesion() {
+    localStorage.removeItem("usuario");
+    localStorage.removeItem("rol");
+    setSesionIniciada(false);
+    setRol(null);
+    setVista("catalogo");
+  }
 
   return (
     <main className="catalogo">
@@ -163,10 +173,12 @@ export default function App() {
       
       <IconoUsuario
         sesionIniciada={sesionIniciada}
+        rol={rol}
         onCrearCuenta={() => setVista("crearCuenta")}
+        onVerAdmin={() => setVista("admin")}
         onVerPerfil={() => setVista("perfil")}
         onIniciarSesion={() => setVista("iniciarSesion")}
-        onCerrarSesion={() => setSesionIniciada(false)}
+        onCerrarSesion={cerrarSesion}
       />
       
       </BarraSuperior>
@@ -178,11 +190,7 @@ export default function App() {
       {vista === "perfil" && (
         <PerfilUsuario
           onVolver={() => setVista("catalogo")}
-          onCerrarSesion={() => {
-          localStorage.removeItem("usuario");
-            setSesionIniciada(false);
-            setVista("catalogo");
-          }}
+          onCerrarSesion={cerrarSesion}
         />
       )}
 
@@ -190,7 +198,9 @@ export default function App() {
         <IniciarSesion
           onVolver={() => setVista("catalogo")}
           onExito={() => {
+            const rolGuardado = localStorage.getItem("rol");
             setSesionIniciada(true);
+            setRol(rolGuardado === "admin" ? "admin" : "cliente");
             setVista("catalogo");
           }}
         />

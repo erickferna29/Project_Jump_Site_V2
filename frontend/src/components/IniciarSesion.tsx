@@ -40,11 +40,11 @@ function IniciarSesion({
         localStorage.setItem("usuario", JSON.stringify(data.usuario));
       }
 
-      if (data.usuario) {
-        localStorage.setItem("usuario", JSON.stringify(data.usuario));
-        }
+      if (data.rol) {
+        localStorage.setItem("rol", data.rol);
+      }
 
-        alert(data.message || "Inicio de sesión exitoso");
+      alert(data.message || "Inicio de sesión exitoso");
       onExito();
     } catch (error) {
       console.error("Error al iniciar sesion:", error);
