@@ -9,4 +9,5 @@ export interface Producto {
   Imagen2: string;
   Imagen3: string;
   Imagen4: string;
+  Stock: number;
 }
