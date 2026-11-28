@@ -4,9 +4,11 @@ import type { Pedido } from "./Interfaces/pedido";
 function VistaPedidos({
   clienteId,
   onVolver,
+  onCerrarSesion,
 }: {
   clienteId: number;
   onVolver: () => void;
+  onCerrarSesion?: () => void;
 }) {
   const [pedidos, setPedidos] = useState<Pedido[]>([]);
   const [error, setError] = useState("");
@@ -37,6 +39,7 @@ function VistaPedidos({
   return (
     <main>
       <button onClick={onVolver}>← Volver</button>
+      {onCerrarSesion && <button onClick={onCerrarSesion}>Cerrar sesión</button>}
 
       <h1>Pedidos</h1>
 

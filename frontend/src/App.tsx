@@ -30,6 +30,7 @@ export default function App() {
   const [vista, setVista] = useState<"catalogo" | "crearCuenta" | "iniciarSesion" | "perfil" | "direcciones" | "pedidos" | "categoria" | "ofertas" | "checkout">("catalogo");
   const [sesionIniciada, setSesionIniciada] = useState(Boolean(localStorage.getItem("usuario")));
   const [irACheckout, setIrACheckout] = useState(false); 
+  const [rol, setRol] = useState<string | null>(localStorage.getItem("rol"));
   const [orden, setOrden] = useState("nombre_asc");  
   const [anuncio, setAnuncio] = useState("");
   const [busqueda, setBusqueda] = useState("");
@@ -109,14 +110,6 @@ export default function App() {
     );
   }
 
-  function cerrarSesion() {
-    localStorage.removeItem("usuario");
-    setSesionIniciada(false);
-    setVista("catalogo");
-  }
-  if (cargando) return <main className="estado_pagina">Cargando productos...</main>;
-  if (error) return <main className="estado_pagina">No se pudieron cargar los productos: {error}</main>;
-  
   function cerrarSesion() {
     localStorage.removeItem("usuario");
     localStorage.removeItem("rol");
@@ -289,6 +282,7 @@ export default function App() {
             }}
             onExito={() => {
               setSesionIniciada(true);
+              setRol(localStorage.getItem("rol"));
               if (irACheckout) {
                 setIrACheckout(false);
                 setVista("checkout");

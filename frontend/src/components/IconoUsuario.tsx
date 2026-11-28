@@ -14,12 +14,12 @@ function IconoUsuario({
   sesionIniciada: boolean;
   onCrearCuenta: () => void;
   onIniciarSesion: () => void;
-  onVerAdmin: () => void;
+  onVerAdmin?: () => void;
   onVerPerfil: () => void;
   onVerDirecciones: () => void;
   onVerPedidos: () => void;
   onCerrarSesion: () => void;
-  rol: "cliente" | "admin" | null;
+  rol: string | null;
 }) {
   const [abierto, setAbierto] = useState(false);
   const usuarioGuardado = localStorage.getItem("usuario");
@@ -28,8 +28,10 @@ function IconoUsuario({
   return (
     <div>
       <button type="button" onClick={() => setAbierto((prev) => !prev)}>
-        {sesionIniciada && usuario?.Nombre ? `${usuario.Nombre}${rol === "admin" ? " (Admin)" : ""}` : "Usuario"}
-        </button>
+        {sesionIniciada && usuario?.Nombre
+          ? `${usuario.Nombre}${rol === "admin" ? " (Admin)" : ""}`
+          : "Usuario"}
+      </button>
 
       {abierto && (
         <div>
@@ -55,9 +57,9 @@ function IconoUsuario({
                 Iniciar sesión
               </button>
             </>
-            ) : (
+          ) : (
             <>
-              {rol === "admin" && (
+              {rol === "admin" && onVerAdmin && (
                 <button
                   type="button"
                   onClick={() => {
