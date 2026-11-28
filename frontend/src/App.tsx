@@ -206,7 +206,11 @@ export default function App() {
       )}
 
       {vista === "ofertas" && (
-      <VistaOfertas onVolver={() => setVista("catalogo")} />
+        <VistaOfertas
+          productos={productos}
+          onOpen={abrirProducto}
+          onVolver={() => setVista("catalogo")}
+        />
       )}
 
       {vista === "catalogo" && (
