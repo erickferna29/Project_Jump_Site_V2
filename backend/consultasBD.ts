@@ -236,6 +236,30 @@ app.post("/api/auth/login", async (req, res) => {
   }
 });
 
+app.put("/api/clientes/:id/password", async (req, res) => {
+  const { password } = req.body;
+
+  if (!password) {
+    return res.status(400).json({ message: "La contraseña es obligatoria" });
+  }
+
+  try {
+    const result = await pool.query(
+      `UPDATE "Clientes" SET "Password" = $1 WHERE "ID" = $2`,
+      [password, Number(req.params.id)]
+    );
+
+    if (result.rowCount === 0) {
+      return res.status(404).json({ message: "Usuario no encontrado" });
+    }
+
+    return res.status(200).json({ message: "Contraseña actualizada" });
+  } catch (error) {
+    console.error("Error al cambiar contraseña:", error);
+    return res.status(500).json({ message: "Error al cambiar la contraseña" });
+  }
+});
+
 // funcion perfil usuario
 app.put("/api/clientes/:id", async (req, res) => {
   const { id } = req.params;
