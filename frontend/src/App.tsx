@@ -1,4 +1,5 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import Anuncio from "./components/Anuncio";
 import "./styles/Style1.css";
 import { TarjetaProducto } from "./components/TarjetaProducto";
 import { DetalleProducto } from "./components/DetalleProducto";
@@ -23,6 +24,8 @@ export default function App() {
   const [vista, setVista] = useState<"catalogo" | "crearCuenta" | "iniciarSesion" | "categoria" | "ofertas">("catalogo");
   const [sesionIniciada, setSesionIniciada] = useState(false);
   const [orden, setOrden] = useState("Nombre");
+  const [anuncio, setAnuncio] = useState("");
+  const temporizador = useRef<number | undefined>(undefined);
  
   useEffect(() => {
     const controlador = new AbortController();
@@ -68,6 +71,10 @@ export default function App() {
   }
 
   function agregarAlCarrito(producto: Producto, fechaRenta: Date) {
+    clearTimeout(temporizador.current);
+    setAnuncio("Se agrego al carrito");
+    temporizador.current = window.setTimeout(() => setAnuncio(""), 2000);
+
     setCarrito((prev) => {
       const idx = prev.findIndex(
         (item) =>
@@ -241,6 +248,7 @@ export default function App() {
           Facebook
         </a>
       </footer>
+       <Anuncio mensaje={anuncio} />
     </main>
   );
 }

@@ -59,9 +59,6 @@ export function DetalleProducto({
 
     onAgregarAlCarrito(producto, fechaRenta);
     onClose();
-
-    alert("El producto se agrego al carrito");
-    onClose();
   }
 
   return (

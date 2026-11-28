@@ -1,0 +1,8 @@
+.anuncio {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  background: white;
+  color: black;
+  padding: 10px 16px;
+}
