@@ -30,6 +30,140 @@ app.get("/api/datos", async (req, res) => {
   }
 });
 
+app.post("/api/clientes/:id/direcciones", async (req, res) => {
+  const { Alias, Calle_Numero, Colonia, Codigo_Postal, Tipo_Edificio, Detalles } = req.body;
+
+  if (!Alias || !Calle_Numero || !Colonia || !Codigo_Postal) {
+    return res
+      .status(400)
+      .json({ error: "Alias, calle, colonia y código postal son obligatorios" });
+  }
+
+  try {
+    const result = await pool.query(
+      `INSERT INTO "Direcciones_Cliente"
+        ("ID_Cliente", "Alias", "Calle_Numero", "Colonia", "Codigo_Postal", "Tipo_Edificio", "Detalles")
+       VALUES ($1, $2, $3, $4, $5, $6, $7)
+       RETURNING "ID_Direccion"`,
+      [
+        Number(req.params.id),
+        Alias,
+        Calle_Numero,
+        Colonia,
+        Codigo_Postal,
+        Tipo_Edificio || null,
+        Detalles || null,
+      ]
+    );
+    return res.status(201).json(result.rows[0]);
+  } catch (error) {
+    console.error("Error al agregar direccion:", error);
+    return res.status(500).json({ error: "Error al guardar la dirección" });
+  }
+});
+
+app.get("/api/clientes/:id/direcciones", async (req, res) => {
+  try {
+    const result = await pool.query(
+      `SELECT "ID_Direccion", "Alias", "Calle_Numero", "Colonia",
+              "Codigo_Postal", "Tipo_Edificio", "Detalles"
+       FROM "Direcciones_Cliente"
+       WHERE "ID_Cliente" = $1
+       ORDER BY "ID_Direccion" ASC`,
+      [Number(req.params.id)]
+    );
+    res.json(result.rows);
+  } catch (error) {
+    console.error("Error al consultar direcciones:", error);
+    res.status(500).json({ error: "Error al consultar la base de datos" });
+  }
+});
+
+app.put("/api/direcciones/:id", async (req, res) => {
+  const { Alias, Calle_Numero, Colonia, Codigo_Postal, Tipo_Edificio, Detalles, clienteId } = req.body;
+
+  if (!Alias || !Calle_Numero || !Colonia || !Codigo_Postal) {
+    return res
+      .status(400)
+      .json({ error: "Alias, calle, colonia y código postal son obligatorios" });
+  }
+
+  try {
+    const result = await pool.query(
+      `UPDATE "Direcciones_Cliente"
+       SET "Alias" = $1, "Calle_Numero" = $2, "Colonia" = $3,
+           "Codigo_Postal" = $4, "Tipo_Edificio" = $5, "Detalles" = $6
+       WHERE "ID_Direccion" = $7 AND "ID_Cliente" = $8`,
+      [
+        Alias,
+        Calle_Numero,
+        Colonia,
+        Codigo_Postal,
+        Tipo_Edificio || null,
+        Detalles || null,
+        Number(req.params.id),
+        Number(clienteId),
+      ]
+    );
+
+    if (result.rowCount === 0) {
+      return res.status(404).json({ error: "Dirección no encontrada" });
+    }
+    return res.json({ message: "Dirección actualizada" });
+  } catch (error) {
+    console.error("Error al editar direccion:", error);
+    return res.status(500).json({ error: "Error al guardar la dirección" });
+  }
+});
+
+app.delete("/api/direcciones/:id", async (req, res) => {
+  try {
+    const result = await pool.query(
+      `DELETE FROM "Direcciones_Cliente"
+       WHERE "ID_Direccion" = $1 AND "ID_Cliente" = $2`,
+      [Number(req.params.id), Number(req.query.clienteId)]
+    );
+
+    if (result.rowCount === 0) {
+      return res.status(404).json({ error: "Dirección no encontrada" });
+    }
+    return res.json({ message: "Dirección eliminada" });
+  } catch (error) {
+    console.error("Error al eliminar direccion:", error);
+    return res.status(500).json({ error: "Error al eliminar la dirección" });
+  }
+});
+
+app.get("/api/clientes/:id/pedidos", async (req, res) => {
+  try {
+    const result = await pool.query(
+      `SELECT "Num_Pedido", to_char("Fecha", 'YYYY-MM-DD') AS "Fecha",
+              "hora", "Direccion_Envio", "Envio", "Total"
+       FROM "Pedidos"
+       WHERE "ID_Cliente" = $1
+       ORDER BY "Fecha" DESC, "hora" DESC`,
+      [Number(req.params.id)]
+    );
+    res.json(result.rows);
+  } catch (error) {
+    console.error("Error al consultar pedidos:", error);
+    res.status(500).json({ error: "Error al consultar la base de datos" });
+  }
+});
+
+app.get("/api/categorias", async (req, res) => {
+  try {
+    const result = await pool.query(
+      'SELECT DISTINCT "categorias" FROM "Productos" ORDER BY "categorias" ASC'
+    );
+
+    res.json(result.rows.map((fila) => fila.categorias));
+  } catch (error) {
+    console.error("Error al consultar categorias:", error);
+    res.status(500).json({ error: "Error al consultar la base de datos" });
+  }
+});
+
 // funcion para registrar clientes
 app.post("/api/auth/register", async (req, res) => {
   const { nombre, num_cel, correo, direccion, password } = req.body;
@@ -155,6 +289,40 @@ app.put("/api/clientes/:id", async (req, res) => {
   return res.status(500).json({ message: "Error al actualizar perfil" })
 }
 
+});
+
+//funcion agregar pedidos
+app.post("/api/pedidos", async (req, res) => {
+  const { Fecha, hora, Direccion_Envio, Envio, Total, ID_Cliente } = req.body;
+
+  if (!Fecha || !hora || !Direccion_Envio || !ID_Cliente) {
+    return res
+      .status(400)
+      .json({ error: "Fecha, hora, dirección de envío y cliente son obligatorios" });
+  }
+
+  try {
+    const result = await pool.query(
+      `INSERT INTO "Pedidos"
+        ("Fecha", "hora", "Direccion_Envio", "Envio", "Total", "ID_Cliente")
+       VALUES ($1, $2, $3, $4, $5, $6)
+       RETURNING "Num_Pedido", to_char("Fecha", 'YYYY-MM-DD') AS "Fecha",
+                 "hora", "Direccion_Envio", "Envio", "Total", "ID_Cliente"`,
+      [
+        Fecha,
+        hora,
+        Direccion_Envio,
+        Number(Envio) || 0,
+        Number(Total) || 0,
+        Number(ID_Cliente),
+      ]
+    );
+
+    return res.status(201).json(result.rows[0]);
+  } catch (error) {
+    console.error("Error al crear pedido:", error);
+    return res.status(500).json({ error: "Error al registrar el pedido en la base de datos" });
+  }
 });
 
 // apuntar a un puerto

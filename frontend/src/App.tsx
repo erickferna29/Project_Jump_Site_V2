@@ -4,7 +4,9 @@ import "./styles/Style1.css";
 import { TarjetaProducto } from "./components/TarjetaProducto";
 import { DetalleProducto } from "./components/DetalleProducto";
 import type { Producto } from "./components/Interfaces/producto";
-import PerfilUsuario from "./components/PerfilUsuario";
+import VistaPerfil from "./components/VistaPerfil";
+import VistaDirecciones from "./components/VistaDirecciones";
+import VistaPedidos from "./components/VistaPedidos";
 import IconoUsuario from "./components/IconoUsuario";
 import CrearCuenta from "./components/CrearCuenta";
 import IniciarSesion from "./components/IniciarSesion";
@@ -13,6 +15,9 @@ import VistaCategoria from "./components/VistaCategoria";
 import VistaOfertas from "./components/VistaOfertas";
 import BarraBusqueda from "./components/BarraBusqueda";
 import BarraSuperior from "./components/BarraSuperior";
+import Checkout from "./components/Checkout";
+import Slider from "./components/Slider";
+
 
 export default function App() {
   const [productos, setProductos] = useState<Producto[]>([]);
@@ -22,15 +27,16 @@ export default function App() {
   const [error, setError] = useState("");
   const [carrito, setCarrito] = useState<{ producto: Producto; fechaRenta: Date; cantidad: number }[]>([]);
   const [mostrarCarrito, setMostrarCarrito] = useState(false);
-  const [vista, setVista] = useState<"catalogo" | "crearCuenta" | "iniciarSesion" | "perfil" | "categoria" | "ofertas" | "admin">("catalogo");
-  const [sesionIniciada, setSesionIniciada] = useState(() => Boolean(localStorage.getItem("usuario")));
-  const [rol, setRol] = useState<"cliente" | "admin" | null>(() => {
-  const r = localStorage.getItem("rol");
-  return r === "admin" || r === "cliente" ? r : null;});
-  const [orden, setOrden] = useState("Nombre");
+  const [vista, setVista] = useState<"catalogo" | "crearCuenta" | "iniciarSesion" | "perfil" | "direcciones" | "pedidos" | "categoria" | "ofertas" | "checkout">("catalogo");
+  const [sesionIniciada, setSesionIniciada] = useState(Boolean(localStorage.getItem("usuario")));
+  const [irACheckout, setIrACheckout] = useState(false); 
+  const [orden, setOrden] = useState("nombre_asc");  
   const [anuncio, setAnuncio] = useState("");
+  const [busqueda, setBusqueda] = useState("");
+  
   const temporizador = useRef<number | undefined>(undefined);
- 
+  
+
   useEffect(() => {
     const controlador = new AbortController();
 
@@ -102,6 +108,12 @@ export default function App() {
       )
     );
   }
+
+  function cerrarSesion() {
+    localStorage.removeItem("usuario");
+    setSesionIniciada(false);
+    setVista("catalogo");
+  }
   if (cargando) return <main className="estado_pagina">Cargando productos...</main>;
   if (error) return <main className="estado_pagina">No se pudieron cargar los productos: {error}</main>;
   
@@ -113,6 +125,38 @@ export default function App() {
     setVista("catalogo");
   }
 
+  function cambiarCantidad(
+    productoId: Producto["ID"],
+    timestamp: number,
+    delta: number
+  ) {
+    setCarrito((prev) =>
+      prev.map((item) => {
+        if (
+          item.producto.ID === productoId &&
+          item.fechaRenta.getTime() === timestamp
+        ) {
+          const stockMaximo = Math.max(1, Number(item.producto.Stock) || 1);
+          const nuevaCantidad = Math.min(
+            stockMaximo,
+            Math.max(1, item.cantidad + delta)
+          );
+          return { ...item, cantidad: nuevaCantidad };
+        }
+        return item;
+      })
+    );
+  }
+  const usuarioGuardado = localStorage.getItem("usuario");
+  const usuario = usuarioGuardado ? JSON.parse(usuarioGuardado) : null;
+  const terminoBusqueda = busqueda.trim().toLowerCase();
+  const productosFiltrados = productos.filter((producto) => {
+    if (!terminoBusqueda) return true;
+    return (
+      producto.Nombre.toLowerCase().includes(terminoBusqueda) ||
+      producto.categorias?.toLowerCase().includes(terminoBusqueda)
+    );
+  });
   return (
     <main className="catalogo">
 
@@ -122,8 +166,8 @@ export default function App() {
       onOfertas={() => setVista("ofertas")}
       />
 
-      <BarraBusqueda />
-
+      <BarraBusqueda texto={busqueda} onCambiarTexto={setBusqueda} />
+                      
       <button type="button" onClick={() => setMostrarCarrito((prev) => !prev)}>
         Carrito ({carrito.reduce((acc, item) => acc + item.cantidad, 0)})
       </button>
@@ -138,6 +182,31 @@ export default function App() {
                   <li key={`${item.producto.ID}-${item.fechaRenta.getTime()}`}>
                     {item.producto.Nombre} - {item.fechaRenta.toLocaleString("es-MX")} - $
                     {Number(item.producto.Precio) * item.cantidad}{" "}
+
+                    {item.producto.categorias?.trim().toLowerCase() === "mobiliario" && (
+                      <>
+                        <button
+                          type="button"
+                          disabled={item.cantidad <= 1}
+                          onClick={() =>
+                            cambiarCantidad(item.producto.ID, item.fechaRenta.getTime(), -1)
+                          }
+                        >
+                          -
+                        </button>
+                        <span> {item.cantidad} </span>
+                        <button
+                          type="button"
+                          disabled={item.cantidad >= Number(item.producto.Stock)}
+                          onClick={() =>
+                            cambiarCantidad(item.producto.ID, item.fechaRenta.getTime(), 1)
+                          }
+                        >
+                          +
+                        </button>
+                      </>
+                    )}{" "}
+
                     <button
                       type="button"
                       onClick={() =>
@@ -149,7 +218,6 @@ export default function App() {
                   </li>
                 ))}
               </ul>
-
               <p>
                 Total: $
                 {carrito.reduce(
@@ -161,7 +229,13 @@ export default function App() {
               <button
                 type="button"
                 onClick={() => {
-                  console.log("Confirmar renta:", carrito);
+                  setMostrarCarrito(false);
+                  if (!sesionIniciada || !usuario) {
+                    setIrACheckout(true);
+                    setVista("iniciarSesion");
+                  } else {
+                    setVista("checkout");
+                  }
                 }}
               >
                 Confirmar renta
@@ -175,9 +249,10 @@ export default function App() {
         sesionIniciada={sesionIniciada}
         rol={rol}
         onCrearCuenta={() => setVista("crearCuenta")}
-        onVerAdmin={() => setVista("admin")}
-        onVerPerfil={() => setVista("perfil")}
         onIniciarSesion={() => setVista("iniciarSesion")}
+        onVerPerfil={() => setVista("perfil")}
+        onVerDirecciones={() => setVista("direcciones")}
+        onVerPedidos={() => setVista("pedidos")}
         onCerrarSesion={cerrarSesion}
       />
       
@@ -187,8 +262,20 @@ export default function App() {
         <CrearCuenta onVolver={() => setVista("catalogo")} />
       )}
 
-      {vista === "perfil" && (
-        <PerfilUsuario
+      {vista === "perfil" && usuario && (
+        <VistaPerfil usuario={usuario} onVolver={() => setVista("catalogo")} />
+      )}
+
+      {vista === "direcciones" && usuario && (
+        <VistaDirecciones
+          clienteId={Number(usuario.ID)}
+          onVolver={() => setVista("catalogo")}
+        />
+      )}
+
+      {vista === "pedidos" && usuario && (
+        <VistaPedidos
+          clienteId={Number(usuario.ID)}
           onVolver={() => setVista("catalogo")}
           onCerrarSesion={cerrarSesion}
         />
@@ -196,26 +283,55 @@ export default function App() {
 
       {vista === "iniciarSesion" && (
         <IniciarSesion
-          onVolver={() => setVista("catalogo")}
-          onExito={() => {
-            const rolGuardado = localStorage.getItem("rol");
-            setSesionIniciada(true);
-            setRol(rolGuardado === "admin" ? "admin" : "cliente");
-            setVista("catalogo");
-          }}
+            onVolver={() => {
+              setIrACheckout(false);
+              setVista("catalogo");
+            }}
+            onExito={() => {
+              setSesionIniciada(true);
+              if (irACheckout) {
+                setIrACheckout(false);
+                setVista("checkout");
+              } else {
+                setVista("catalogo");
+              }
+            }}
         />
       )}
 
       {vista === "categoria" && (
-      <VistaCategoria onVolver={() => setVista("catalogo")} />
+        <VistaCategoria
+          productos={productosFiltrados}
+          onOpen={abrirProducto}
+          onVolver={() => setVista("catalogo")}
+        />
       )}
 
       {vista === "ofertas" && (
-      <VistaOfertas onVolver={() => setVista("catalogo")} />
+        <VistaOfertas
+          productos={productosFiltrados}
+          onOpen={abrirProducto}
+          onVolver={() => setVista("catalogo")}
+        />
+      )}
+
+      {vista === "checkout" && usuario && (
+        <Checkout
+          clienteId={Number(usuario.ID)}
+          carrito={carrito}
+          onIrADirecciones={() => setVista("direcciones")}
+          onVolver={() => setVista("catalogo")}
+          onPedidoCompletado={() => {
+            setCarrito([]);
+            setVista("pedidos");
+          }}
+        />
       )}
 
       {vista === "catalogo" && (
         <>
+          <Slider />
+
           <h1>productos</h1>
 
           <div className="filtros_orden">
@@ -232,11 +348,11 @@ export default function App() {
             </select>
 
           </div>
-          {productos.length === 0 ? (
+          {productosFiltrados.length === 0 ? (
             <p>No hay productos disponibles.</p>
           ) : (
             <div className="contenedor_productos">
-              {productos.map((producto) => (
+              {productosFiltrados.map((producto) => (
                 <TarjetaProducto
                   key={producto.ID}
                   producto={producto}
@@ -245,16 +361,18 @@ export default function App() {
               ))}
             </div>
           )}
-          {productoSeleccionado && (
-            <DetalleProducto
-              producto={productoSeleccionado}
-              irARenta={irARenta}
-              onClose={cerrarProducto}
-              onAgregarAlCarrito={agregarAlCarrito}
-            />
-          )}
         </>
       )}
+
+      {productoSeleccionado && (
+        <DetalleProducto
+          producto={productoSeleccionado}
+          irARenta={irARenta}
+          onClose={cerrarProducto}
+          onAgregarAlCarrito={agregarAlCarrito}
+        />
+      )}
+
       <footer className="footer_redes">
         <a
           href="https://www.instagram.com/diversiones_case?knvt=MWFtY29xcG8wOXBzdA=="
@@ -270,6 +388,7 @@ export default function App() {
         >
           Facebook
         </a>
+        <h3>®Todos los Derechos Reservados 2026</h3>
       </footer>
        <Anuncio mensaje={anuncio} />
     </main>

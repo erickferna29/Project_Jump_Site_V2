@@ -7,6 +7,8 @@ function IconoUsuario({
   onIniciarSesion,
   onVerAdmin,
   onVerPerfil,
+  onVerDirecciones,
+  onVerPedidos,
   onCerrarSesion,
 }: {
   sesionIniciada: boolean;
@@ -14,6 +16,8 @@ function IconoUsuario({
   onIniciarSesion: () => void;
   onVerAdmin: () => void;
   onVerPerfil: () => void;
+  onVerDirecciones: () => void;
+  onVerPedidos: () => void;
   onCerrarSesion: () => void;
   rol: "cliente" | "admin" | null;
 }) {
@@ -32,7 +36,7 @@ function IconoUsuario({
           {!sesionIniciada ? (
             <>
               <button
-              type="button"
+                type="button"
                 onClick={() => {
                   onCrearCuenta();
                   setAbierto(false);
@@ -72,7 +76,27 @@ function IconoUsuario({
                   setAbierto(false);
                 }}
               >
-                Mi Perfil
+                Tu perfil
+              </button>
+
+              <button
+                type="button"
+                onClick={() => {
+                  onVerDirecciones();
+                  setAbierto(false);
+                }}
+              >
+                Direcciones
+              </button>
+
+              <button
+                type="button"
+                onClick={() => {
+                  onVerPedidos();
+                  setAbierto(false);
+                }}
+              >
+                Pedidos
               </button>
 
               <button
