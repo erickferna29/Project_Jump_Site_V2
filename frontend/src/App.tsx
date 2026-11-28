@@ -25,8 +25,9 @@ export default function App() {
   const [mostrarCarrito, setMostrarCarrito] = useState(false);
   const [vista, setVista] = useState<"catalogo" | "crearCuenta" | "iniciarSesion" | "perfil" | "categoria" | "ofertas">("catalogo");
   const [sesionIniciada, setSesionIniciada] = useState(false);
-  const [orden, setOrden] = useState("Nombre");
+  const [orden, setOrden] = useState("nombre_asc");  
   const [anuncio, setAnuncio] = useState("");
+  const [busqueda, setBusqueda] = useState("");
   const temporizador = useRef<number | undefined>(undefined);
  
   useEffect(() => {
@@ -125,6 +126,14 @@ export default function App() {
       })
     );
   }
+  const terminoBusqueda = busqueda.trim().toLowerCase();
+  const productosFiltrados = productos.filter((producto) => {
+    if (!terminoBusqueda) return true;
+    return (
+      producto.Nombre.toLowerCase().includes(terminoBusqueda) ||
+      producto.categorias?.toLowerCase().includes(terminoBusqueda)
+    );
+  });
   return (
     <main className="catalogo">
 
@@ -134,8 +143,8 @@ export default function App() {
       onOfertas={() => setVista("ofertas")}
       />
 
-      <BarraBusqueda />
-
+      <BarraBusqueda texto={busqueda} onCambiarTexto={setBusqueda} />
+      
       <button type="button" onClick={() => setMostrarCarrito((prev) => !prev)}>
         Carrito ({carrito.reduce((acc, item) => acc + item.cantidad, 0)})
       </button>
@@ -278,11 +287,11 @@ export default function App() {
             </select>
 
           </div>
-          {productos.length === 0 ? (
+{productosFiltrados.length === 0 ? (
             <p>No hay productos disponibles.</p>
           ) : (
             <div className="contenedor_productos">
-              {productos.map((producto) => (
+              {productosFiltrados.map((producto) => (
                 <TarjetaProducto
                   key={producto.ID}
                   producto={producto}
