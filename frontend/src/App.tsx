@@ -12,6 +12,7 @@ import VistaCategoria from "./components/VistaCategoria";
 import VistaOfertas from "./components/VistaOfertas";
 import BarraBusqueda from "./components/BarraBusqueda";
 import BarraSuperior from "./components/BarraSuperior";
+import Slider from "./components/Slider";
 
 export default function App() {
   const [productos, setProductos] = useState<Producto[]>([]);
@@ -193,6 +194,8 @@ export default function App() {
 
       {vista === "catalogo" && (
         <>
+          <Slider />
+
           <h1>productos</h1>
 
           <div className="filtros_orden">
