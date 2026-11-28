@@ -102,7 +102,28 @@ export default function App() {
   if (cargando) return <main className="estado_pagina">Cargando productos...</main>;
   if (error) return <main className="estado_pagina">No se pudieron cargar los productos: {error}</main>;
   
-
+  function cambiarCantidad(
+    productoId: Producto["ID"],
+    timestamp: number,
+    delta: number
+  ) {
+    setCarrito((prev) =>
+      prev.map((item) => {
+        if (
+          item.producto.ID === productoId &&
+          item.fechaRenta.getTime() === timestamp
+        ) {
+          const stockMaximo = Math.max(1, Number(item.producto.Stock) || 1);
+          const nuevaCantidad = Math.min(
+            stockMaximo,
+            Math.max(1, item.cantidad + delta)
+          );
+          return { ...item, cantidad: nuevaCantidad };
+        }
+        return item;
+      })
+    );
+  }
   return (
     <main className="catalogo">
 
@@ -128,6 +149,31 @@ export default function App() {
                   <li key={`${item.producto.ID}-${item.fechaRenta.getTime()}`}>
                     {item.producto.Nombre} - {item.fechaRenta.toLocaleString("es-MX")} - $
                     {Number(item.producto.Precio) * item.cantidad}{" "}
+
+                    {item.producto.categorias?.trim().toLowerCase() === "mobiliario" && (
+                      <>
+                        <button
+                          type="button"
+                          disabled={item.cantidad <= 1}
+                          onClick={() =>
+                            cambiarCantidad(item.producto.ID, item.fechaRenta.getTime(), -1)
+                          }
+                        >
+                          -
+                        </button>
+                        <span> {item.cantidad} </span>
+                        <button
+                          type="button"
+                          disabled={item.cantidad >= Number(item.producto.Stock)}
+                          onClick={() =>
+                            cambiarCantidad(item.producto.ID, item.fechaRenta.getTime(), 1)
+                          }
+                        >
+                          +
+                        </button>
+                      </>
+                    )}{" "}
+
                     <button
                       type="button"
                       onClick={() =>
@@ -139,7 +185,6 @@ export default function App() {
                   </li>
                 ))}
               </ul>
-
               <p>
                 Total: $
                 {carrito.reduce(
