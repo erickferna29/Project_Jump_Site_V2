@@ -5,6 +5,7 @@ interface PanelCarritoProps {
   abierto: boolean;
   onToggle: () => void;
   onEliminarItem: (productoId: ProductoId, fechaTimestamp: number) => void;
+  onCambiarCantidad: (productoId: ProductoId, fechaTimestamp: number, delta: number) => void;
 }
 
 type ProductoId = ItemCarrito["producto"]["ID"];
@@ -22,6 +23,7 @@ export function PanelCarrito({
   abierto,
   onToggle,
   onEliminarItem,
+  onCambiarCantidad,
 }: PanelCarritoProps) {
   const totalArticulos = items.reduce((acc, item) => acc + item.cantidad, 0);
   const totalPrecio = items.reduce(
@@ -80,6 +82,33 @@ export function PanelCarrito({
                       <span className="subtotal_item">
                         ${Number(item.producto.Precio) * item.cantidad}
                       </span>
+                      {item.producto.categorias === "Mobiliario" && (
+                        <div className="controles_cantidad">
+                          <button
+                            type="button"
+                            disabled={item.cantidad <= 1}
+                            onClick={() =>
+                              onCambiarCantidad(item.producto.ID, item.fechaRenta.getTime(), -1)
+                            }
+                            aria-label={`Disminuir cantidad de ${item.producto.Nombre}`}
+                          >
+                            -
+                          </button>
+
+                          <span>{item.cantidad}</span>
+
+                          <button
+                            type="button"
+                            disabled={item.cantidad >= Number(item.producto.Stock)}
+                            onClick={() =>
+                              onCambiarCantidad(item.producto.ID, item.fechaRenta.getTime(), 1)
+                            }
+                            aria-label={`Aumentar cantidad de ${item.producto.Nombre}`}
+                          >
+                            +
+                          </button>
+                        </div>
+                      )}
                     </div>
                     <button
                       type="button"
