@@ -67,7 +67,42 @@ app.post("/api/auth/register", async (req, res) => {
 }
 });
 
-//apuntar a un puerto 
+// funcion para iniciar sesion
+app.post("/api/auth/login", async (req, res) => {
+  const { correo, password } = req.body;
+
+  if (!correo || !password) {
+    return res
+      .status(400)
+      .json({ message: "Correo y Contraseña son obligatorios" });
+  }
+
+  try {
+    const result = await pool.query(
+      `SELECT "ID", "Nombre", "Num_cel", "Correo", "Direccion"
+       FROM "Clientes"
+       WHERE "Correo" = $1 AND "Password" = $2`,
+      [correo, password]
+    );
+
+    if (result.rows.length === 0) {
+      return res
+        .status(401)
+        .json({ message: "Correo o contraseña incorrectos" });
+    }
+
+    return res.status(200).json({
+      message: "Inicio de sesión exitoso",
+      rol: "cliente",
+      usuario: result.rows[0],
+    });
+  } catch (error) {
+    console.error("Error al iniciar sesión:", error);
+    return res.status(500).json({ message: "Error al iniciar sesión" });
+  }
+});
+
+// apuntar a un puerto
 const PORT = process.env.PORT || 4000;
 app.listen(PORT, () => {
   console.log(`Backend corriendo en http://localhost:${PORT}`);

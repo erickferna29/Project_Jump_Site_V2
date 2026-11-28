@@ -11,11 +11,44 @@ function IniciarSesion({
   const [password, setPassword] = useState("");
   const [mensaje, setMensaje] = useState("");
 
-  function entrar() {
-    if (correo === "admin@admin.com" && password === "admin123") {
+  async function entrar() {
+    setMensaje("");
+
+    if (!correo.trim() || !password) {
+      setMensaje("Correo y Contraseña son obligatorios");
+      return;
+    }
+
+    try {
+      const res = await fetch("http://localhost:4000/api/auth/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          correo: correo.trim(),
+          password,
+        }),
+      });
+
+      const data = await res.json();
+
+      if (!res.ok) {
+        setMensaje(data.message || data.error || "Correo o contraseña incorrectos");
+        return;
+      }
+
+      if (data.usuario) {
+        localStorage.setItem("usuario", JSON.stringify(data.usuario));
+      }
+
+      if (data.usuario) {
+        localStorage.setItem("usuario", JSON.stringify(data.usuario));
+        }
+
+        alert(data.message || "Inicio de sesión exitoso");
       onExito();
-    } else {
-      setMensaje("Correo o contraseña incorrectos");
+    } catch (error) {
+      console.error("Error al iniciar sesion:", error);
+      setMensaje("Error al conectar con el servidor");
     }
   }
 
@@ -28,7 +61,11 @@ function IniciarSesion({
       <div>
         <label>Correo</label>
         <br />
-        <input value={correo} onChange={(e) => setCorreo(e.target.value)} />
+        <input
+          type="email"
+          value={correo}
+          onChange={(e) => setCorreo(e.target.value)}
+        />
       </div>
 
       <div>
