@@ -4,7 +4,9 @@ import "./styles/Style1.css";
 import { TarjetaProducto } from "./components/TarjetaProducto";
 import { DetalleProducto } from "./components/DetalleProducto";
 import type { Producto } from "./components/Interfaces/producto";
-import PerfilUsuario from "./components/PerfilUsuario";
+import VistaPerfil from "./components/VistaPerfil";
+import VistaDirecciones from "./components/VistaDirecciones";
+import VistaPedidos from "./components/VistaPedidos";
 import IconoUsuario from "./components/IconoUsuario";
 import CrearCuenta from "./components/CrearCuenta";
 import IniciarSesion from "./components/IniciarSesion";
@@ -15,6 +17,7 @@ import BarraBusqueda from "./components/BarraBusqueda";
 import BarraSuperior from "./components/BarraSuperior";
 import Slider from "./components/Slider";
 
+
 export default function App() {
   const [productos, setProductos] = useState<Producto[]>([]);
   const [productoSeleccionado, setProductoSeleccionado] = useState<Producto | null>(null);
@@ -23,7 +26,7 @@ export default function App() {
   const [error, setError] = useState("");
   const [carrito, setCarrito] = useState<{ producto: Producto; fechaRenta: Date; cantidad: number }[]>([]);
   const [mostrarCarrito, setMostrarCarrito] = useState(false);
-  const [vista, setVista] = useState<"catalogo" | "crearCuenta" | "iniciarSesion" | "perfil" | "categoria" | "ofertas">("catalogo");
+  const [vista, setVista] = useState<"catalogo" | "crearCuenta" | "iniciarSesion" | "perfil" | "direcciones" | "pedidos" | "categoria" | "ofertas">("catalogo");
   const [sesionIniciada, setSesionIniciada] = useState(false);
   const [orden, setOrden] = useState("nombre_asc");  
   const [anuncio, setAnuncio] = useState("");
@@ -100,6 +103,12 @@ export default function App() {
           !(item.producto.ID === productoId && item.fechaRenta.getTime() === timestamp)
       )
     );
+  }
+
+  function cerrarSesion() {
+    localStorage.removeItem("usuario");
+    setSesionIniciada(false);
+    setVista("catalogo");
   }
   if (cargando) return <main className="estado_pagina">Cargando productos...</main>;
   if (error) return <main className="estado_pagina">No se pudieron cargar los productos: {error}</main>;
@@ -219,9 +228,11 @@ export default function App() {
       <IconoUsuario
         sesionIniciada={sesionIniciada}
         onCrearCuenta={() => setVista("crearCuenta")}
-        onVerPerfil={() => setVista("perfil")}
         onIniciarSesion={() => setVista("iniciarSesion")}
-        onCerrarSesion={() => setSesionIniciada(false)}
+        onVerPerfil={() => setVista("perfil")}
+        onVerDirecciones={() => setVista("direcciones")}
+        onVerPedidos={() => setVista("pedidos")}
+        onCerrarSesion={cerrarSesion}
       />
       
       </BarraSuperior>
@@ -230,14 +241,21 @@ export default function App() {
         <CrearCuenta onVolver={() => setVista("catalogo")} />
       )}
 
-      {vista === "perfil" && (
-        <PerfilUsuario
+      {vista === "perfil" && usuario && (
+        <VistaPerfil usuario={usuario} onVolver={() => setVista("catalogo")} />
+      )}
+
+      {vista === "direcciones" && usuario && (
+        <VistaDirecciones
+          clienteId={Number(usuario.ID)}
           onVolver={() => setVista("catalogo")}
-          onCerrarSesion={() => {
-          localStorage.removeItem("usuario");
-            setSesionIniciada(false);
-            setVista("catalogo");
-          }}
+        />
+      )}
+
+      {vista === "pedidos" && usuario && (
+        <VistaPedidos
+          clienteId={Number(usuario.ID)}
+          onVolver={() => setVista("catalogo")}
         />
       )}
 
