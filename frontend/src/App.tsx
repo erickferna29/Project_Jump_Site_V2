@@ -15,6 +15,7 @@ import VistaCategoria from "./components/VistaCategoria";
 import VistaOfertas from "./components/VistaOfertas";
 import BarraBusqueda from "./components/BarraBusqueda";
 import BarraSuperior from "./components/BarraSuperior";
+import Checkout from "./components/Checkout";
 import Slider from "./components/Slider";
 
 
@@ -26,11 +27,13 @@ export default function App() {
   const [error, setError] = useState("");
   const [carrito, setCarrito] = useState<{ producto: Producto; fechaRenta: Date; cantidad: number }[]>([]);
   const [mostrarCarrito, setMostrarCarrito] = useState(false);
-  const [vista, setVista] = useState<"catalogo" | "crearCuenta" | "iniciarSesion" | "perfil" | "direcciones" | "pedidos" | "categoria" | "ofertas">("catalogo");
-  const [sesionIniciada, setSesionIniciada] = useState(false);
+  const [vista, setVista] = useState<"catalogo" | "crearCuenta" | "iniciarSesion" | "perfil" | "direcciones" | "pedidos" | "categoria" | "ofertas" | "checkout">("catalogo");
+  const [sesionIniciada, setSesionIniciada] = useState(Boolean(localStorage.getItem("usuario")));
+  const [irACheckout, setIrACheckout] = useState(false); 
   const [orden, setOrden] = useState("nombre_asc");  
   const [anuncio, setAnuncio] = useState("");
   const [busqueda, setBusqueda] = useState("");
+  
   const temporizador = useRef<number | undefined>(undefined);
   
 
@@ -156,7 +159,7 @@ export default function App() {
       />
 
       <BarraBusqueda texto={busqueda} onCambiarTexto={setBusqueda} />
-      
+                      
       <button type="button" onClick={() => setMostrarCarrito((prev) => !prev)}>
         Carrito ({carrito.reduce((acc, item) => acc + item.cantidad, 0)})
       </button>
@@ -218,7 +221,13 @@ export default function App() {
               <button
                 type="button"
                 onClick={() => {
-                  console.log("Confirmar renta:", carrito);
+                  setMostrarCarrito(false);
+                  if (!sesionIniciada || !usuario) {
+                    setIrACheckout(true);
+                    setVista("iniciarSesion");
+                  } else {
+                    setVista("checkout");
+                  }
                 }}
               >
                 Confirmar renta
@@ -264,17 +273,25 @@ export default function App() {
 
       {vista === "iniciarSesion" && (
         <IniciarSesion
-          onVolver={() => setVista("catalogo")}
-          onExito={() => {
-            setSesionIniciada(true);
-            setVista("catalogo");
-          }}
+            onVolver={() => {
+              setIrACheckout(false);
+              setVista("catalogo");
+            }}
+            onExito={() => {
+              setSesionIniciada(true);
+              if (irACheckout) {
+                setIrACheckout(false);
+                setVista("checkout");
+              } else {
+                setVista("catalogo");
+              }
+            }}
         />
       )}
 
       {vista === "categoria" && (
         <VistaCategoria
-          productos={productos}
+          productos={productosFiltrados}
           onOpen={abrirProducto}
           onVolver={() => setVista("catalogo")}
         />
@@ -282,9 +299,22 @@ export default function App() {
 
       {vista === "ofertas" && (
         <VistaOfertas
-          productos={productos}
+          productos={productosFiltrados}
           onOpen={abrirProducto}
           onVolver={() => setVista("catalogo")}
+        />
+      )}
+
+      {vista === "checkout" && usuario && (
+        <Checkout
+          clienteId={Number(usuario.ID)}
+          carrito={carrito}
+          onIrADirecciones={() => setVista("direcciones")}
+          onVolver={() => setVista("catalogo")}
+          onPedidoCompletado={() => {
+            setCarrito([]);
+            setVista("pedidos");
+          }}
         />
       )}
 
@@ -308,7 +338,7 @@ export default function App() {
             </select>
 
           </div>
-{productosFiltrados.length === 0 ? (
+          {productosFiltrados.length === 0 ? (
             <p>No hay productos disponibles.</p>
           ) : (
             <div className="contenedor_productos">
