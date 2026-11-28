@@ -185,7 +185,11 @@ export default function App() {
       )}
 
       {vista === "categoria" && (
-      <VistaCategoria onVolver={() => setVista("catalogo")} />
+        <VistaCategoria
+          productos={productos}
+          onOpen={abrirProducto}
+          onVolver={() => setVista("catalogo")}
+        />
       )}
 
       {vista === "ofertas" && (
@@ -225,16 +229,18 @@ export default function App() {
               ))}
             </div>
           )}
-          {productoSeleccionado && (
-            <DetalleProducto
-              producto={productoSeleccionado}
-              irARenta={irARenta}
-              onClose={cerrarProducto}
-              onAgregarAlCarrito={agregarAlCarrito}
-            />
-          )}
         </>
       )}
+
+      {productoSeleccionado && (
+        <DetalleProducto
+          producto={productoSeleccionado}
+          irARenta={irARenta}
+          onClose={cerrarProducto}
+          onAgregarAlCarrito={agregarAlCarrito}
+        />
+      )}
+
       <footer className="footer_redes">
         <a
           href="https://www.instagram.com/diversiones_case?knvt=MWFtY29xcG8wOXBzdA=="
