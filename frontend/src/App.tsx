@@ -117,6 +117,14 @@ export default function App() {
   if (cargando) return <main className="estado_pagina">Cargando productos...</main>;
   if (error) return <main className="estado_pagina">No se pudieron cargar los productos: {error}</main>;
   
+  function cerrarSesion() {
+    localStorage.removeItem("usuario");
+    localStorage.removeItem("rol");
+    setSesionIniciada(false);
+    setRol(null);
+    setVista("catalogo");
+  }
+
   function cambiarCantidad(
     productoId: Producto["ID"],
     timestamp: number,
@@ -239,6 +247,7 @@ export default function App() {
       
       <IconoUsuario
         sesionIniciada={sesionIniciada}
+        rol={rol}
         onCrearCuenta={() => setVista("crearCuenta")}
         onIniciarSesion={() => setVista("iniciarSesion")}
         onVerPerfil={() => setVista("perfil")}
@@ -268,6 +277,7 @@ export default function App() {
         <VistaPedidos
           clienteId={Number(usuario.ID)}
           onVolver={() => setVista("catalogo")}
+          onCerrarSesion={cerrarSesion}
         />
       )}
 

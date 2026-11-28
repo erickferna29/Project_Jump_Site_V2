@@ -70,6 +70,7 @@ function PerfilUsuario({
 
   function cerrarSesion() {
     localStorage.removeItem("usuario");
+    localStorage.removeItem("rol");
     onCerrarSesion();
   }
 

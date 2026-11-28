@@ -201,7 +201,7 @@ app.post("/api/auth/register", async (req, res) => {
 }
 });
 
-// funcion para iniciar sesion
+// funcion para iniciar sesion (Clientes y Admins)
 app.post("/api/auth/login", async (req, res) => {
   const { correo, password } = req.body;
 
@@ -212,27 +212,46 @@ app.post("/api/auth/login", async (req, res) => {
   }
 
   try {
-    const result = await pool.query(
+    const ClienteResult = await pool.query(
       `SELECT "ID", "Nombre", "Num_cel", "Correo", "Direccion"
        FROM "Clientes"
        WHERE "Correo" = $1 AND "Password" = $2`,
       [correo, password]
     );
 
-    if (result.rows.length === 0) {
-      return res
-        .status(401)
-        .json({ message: "Correo o contraseña incorrectos" });
+    if (ClienteResult.rows.length > 0) {
+      return res.status(200).json({ 
+        message: "Inicio de sesión exitoso",
+        rol: "cliente",
+        usuario: ClienteResult.rows[0],
+      });
     }
 
-    return res.status(200).json({
-      message: "Inicio de sesión exitoso",
-      rol: "cliente",
-      usuario: result.rows[0],
-    });
+    const AdminResult = await pool.query(
+      `SELECT "id_admin", "usuario", "password", "nombre_completo"
+      FROM "Administradores"
+      WHERE "usuario" = $1 AND "password" = $2`,
+      [correo, password]
+    );
+
+    if (AdminResult.rows.length > 0) {
+      const admin = AdminResult.rows[0];
+      return res.status(200).json({
+        message: "Inicio de sesion de admin exitoso",
+        rol: "admin",
+        usuario: {
+        ID: admin.id_admin,
+        Nombre: admin.nombre_completo,
+        Correo: admin.usuario,
+        },
+      });
+    }
+
+    return res.status(401).json({ 
+      message: "Correo o contraseña incorrectos" });
   } catch (error) {
-    console.error("Error al iniciar sesión:", error);
-    return res.status(500).json({ message: "Error al iniciar sesión" });
+    console.error("Error al iniciar sesion:", error);
+    return res.status(500).json({ message: "Error al iniciar sesion" });
   }
 });
 

@@ -2,8 +2,10 @@ import { useState } from "react";
 
 function IconoUsuario({
   sesionIniciada,
+  rol,
   onCrearCuenta,
   onIniciarSesion,
+  onVerAdmin,
   onVerPerfil,
   onVerDirecciones,
   onVerPedidos,
@@ -12,21 +14,22 @@ function IconoUsuario({
   sesionIniciada: boolean;
   onCrearCuenta: () => void;
   onIniciarSesion: () => void;
+  onVerAdmin: () => void;
   onVerPerfil: () => void;
   onVerDirecciones: () => void;
   onVerPedidos: () => void;
   onCerrarSesion: () => void;
+  rol: "cliente" | "admin" | null;
 }) {
   const [abierto, setAbierto] = useState(false);
-
   const usuarioGuardado = localStorage.getItem("usuario");
   const usuario = usuarioGuardado ? JSON.parse(usuarioGuardado) : null;
 
   return (
     <div>
       <button type="button" onClick={() => setAbierto((prev) => !prev)}>
-        {sesionIniciada && usuario?.Nombre ? usuario.Nombre : "Usuario"}
-      </button>
+        {sesionIniciada && usuario?.Nombre ? `${usuario.Nombre}${rol === "admin" ? " (Admin)" : ""}` : "Usuario"}
+        </button>
 
       {abierto && (
         <div>
@@ -52,8 +55,20 @@ function IconoUsuario({
                 Iniciar sesión
               </button>
             </>
-          ) : (
+            ) : (
             <>
+              {rol === "admin" && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    onVerAdmin();
+                    setAbierto(false);
+                  }}
+                >
+                  Ver Admin
+                </button>
+              )}
+
               <button
                 type="button"
                 onClick={() => {
