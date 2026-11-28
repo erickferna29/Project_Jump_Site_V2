@@ -32,7 +32,8 @@ export default function App() {
   const [anuncio, setAnuncio] = useState("");
   const [busqueda, setBusqueda] = useState("");
   const temporizador = useRef<number | undefined>(undefined);
- 
+  
+
   useEffect(() => {
     const controlador = new AbortController();
 
@@ -135,6 +136,8 @@ export default function App() {
       })
     );
   }
+  const usuarioGuardado = localStorage.getItem("usuario");
+  const usuario = usuarioGuardado ? JSON.parse(usuarioGuardado) : null;
   const terminoBusqueda = busqueda.trim().toLowerCase();
   const productosFiltrados = productos.filter((producto) => {
     if (!terminoBusqueda) return true;
