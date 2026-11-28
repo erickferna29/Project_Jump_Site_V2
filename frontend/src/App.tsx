@@ -4,6 +4,7 @@ import "./styles/Style1.css";
 import { TarjetaProducto } from "./components/TarjetaProducto";
 import { DetalleProducto } from "./components/DetalleProducto";
 import type { Producto } from "./components/Interfaces/producto";
+import PerfilUsuario from "./components/PerfilUsuario";
 import IconoUsuario from "./components/IconoUsuario";
 import CrearCuenta from "./components/CrearCuenta";
 import IniciarSesion from "./components/IniciarSesion";
@@ -21,7 +22,7 @@ export default function App() {
   const [error, setError] = useState("");
   const [carrito, setCarrito] = useState<{ producto: Producto; fechaRenta: Date; cantidad: number }[]>([]);
   const [mostrarCarrito, setMostrarCarrito] = useState(false);
-  const [vista, setVista] = useState<"catalogo" | "crearCuenta" | "iniciarSesion" | "categoria" | "ofertas">("catalogo");
+  const [vista, setVista] = useState<"catalogo" | "crearCuenta" | "iniciarSesion" | "perfil" | "categoria" | "ofertas">("catalogo");
   const [sesionIniciada, setSesionIniciada] = useState(false);
   const [orden, setOrden] = useState("Nombre");
   const [anuncio, setAnuncio] = useState("");
@@ -163,6 +164,7 @@ export default function App() {
       <IconoUsuario
         sesionIniciada={sesionIniciada}
         onCrearCuenta={() => setVista("crearCuenta")}
+        onVerPerfil={() => setVista("perfil")}
         onIniciarSesion={() => setVista("iniciarSesion")}
         onCerrarSesion={() => setSesionIniciada(false)}
       />
@@ -171,6 +173,17 @@ export default function App() {
 
       {vista === "crearCuenta" && (
         <CrearCuenta onVolver={() => setVista("catalogo")} />
+      )}
+
+      {vista === "perfil" && (
+        <PerfilUsuario
+          onVolver={() => setVista("catalogo")}
+          onCerrarSesion={() => {
+          localStorage.removeItem("usuario");
+            setSesionIniciada(false);
+            setVista("catalogo");
+          }}
+        />
       )}
 
       {vista === "iniciarSesion" && (
