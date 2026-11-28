@@ -5,12 +5,16 @@ function IconoUsuario({
   onCrearCuenta,
   onIniciarSesion,
   onVerPerfil,
+  onVerDirecciones,
+  onVerPedidos,
   onCerrarSesion,
 }: {
   sesionIniciada: boolean;
   onCrearCuenta: () => void;
   onIniciarSesion: () => void;
   onVerPerfil: () => void;
+  onVerDirecciones: () => void;
+  onVerPedidos: () => void;
   onCerrarSesion: () => void;
 }) {
   const [abierto, setAbierto] = useState(false);
@@ -22,14 +26,14 @@ function IconoUsuario({
     <div>
       <button type="button" onClick={() => setAbierto((prev) => !prev)}>
         {sesionIniciada && usuario?.Nombre ? usuario.Nombre : "Usuario"}
-        </button>
+      </button>
 
       {abierto && (
         <div>
           {!sesionIniciada ? (
             <>
               <button
-              type="button"
+                type="button"
                 onClick={() => {
                   onCrearCuenta();
                   setAbierto(false);
@@ -49,28 +53,48 @@ function IconoUsuario({
               </button>
             </>
           ) : (
-          <>
-            <button
-              type="button"
-              onClick={() => {
-                onVerPerfil();
-                setAbierto(false);
-              }}
-            >
-              Mi Perfil
-            </button>
-          
-          <button
-            type="button"
-            onClick={() => {
-              onCerrarSesion();
-              setAbierto(false);
-            }}
-          >
-            Cerrar sesión
-          </button>
-          </>
-        )}
+            <>
+              <button
+                type="button"
+                onClick={() => {
+                  onVerPerfil();
+                  setAbierto(false);
+                }}
+              >
+                Tu perfil
+              </button>
+
+              <button
+                type="button"
+                onClick={() => {
+                  onVerDirecciones();
+                  setAbierto(false);
+                }}
+              >
+                Direcciones
+              </button>
+
+              <button
+                type="button"
+                onClick={() => {
+                  onVerPedidos();
+                  setAbierto(false);
+                }}
+              >
+                Pedidos
+              </button>
+
+              <button
+                type="button"
+                onClick={() => {
+                  onCerrarSesion();
+                  setAbierto(false);
+                }}
+              >
+                Cerrar sesión
+              </button>
+            </>
+          )}
         </div>
       )}
     </div>

@@ -30,6 +30,40 @@ app.get("/api/datos", async (req, res) => {
   }
 });
 
+app.get("/api/clientes/:id/direcciones", async (req, res) => {
+  try {
+    const result = await pool.query(
+      `SELECT "ID_Direccion", "Alias", "Calle_Numero", "Colonia",
+              "Codigo_Postal", "Tipo_Edificio", "Detalles"
+       FROM "Direcciones_Cliente"
+       WHERE "ID_Cliente" = $1
+       ORDER BY "ID_Direccion" ASC`,
+      [Number(req.params.id)]
+    );
+    res.json(result.rows);
+  } catch (error) {
+    console.error("Error al consultar direcciones:", error);
+    res.status(500).json({ error: "Error al consultar la base de datos" });
+  }
+});
+
+app.get("/api/clientes/:id/pedidos", async (req, res) => {
+  try {
+    const result = await pool.query(
+      `SELECT "Num_Pedido", to_char("Fecha", 'YYYY-MM-DD') AS "Fecha",
+              "hora", "Direccion_Envio", "Envio", "Total"
+       FROM "Pedidos"
+       WHERE "ID_Cliente" = $1
+       ORDER BY "Fecha" DESC, "hora" DESC`,
+      [Number(req.params.id)]
+    );
+    res.json(result.rows);
+  } catch (error) {
+    console.error("Error al consultar pedidos:", error);
+    res.status(500).json({ error: "Error al consultar la base de datos" });
+  }
+});
+
 app.get("/api/categorias", async (req, res) => {
   try {
     const result = await pool.query(
