@@ -30,6 +30,19 @@ app.get("/api/datos", async (req, res) => {
   }
 });
 
+app.get("/api/categorias", async (req, res) => {
+  try {
+    const result = await pool.query(
+      'SELECT DISTINCT "categorias" FROM "Productos" ORDER BY "categorias" ASC'
+    );
+
+    res.json(result.rows.map((fila) => fila.categorias));
+  } catch (error) {
+    console.error("Error al consultar categorias:", error);
+    res.status(500).json({ error: "Error al consultar la base de datos" });
+  }
+});
+
 // funcion para registrar clientes
 app.post("/api/auth/register", async (req, res) => {
   const { nombre, num_cel, correo, direccion, password } = req.body;
