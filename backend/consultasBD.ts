@@ -272,6 +272,40 @@ app.put("/api/clientes/:id", async (req, res) => {
 
 });
 
+//funcion agregar pedidos
+app.post("/api/pedidos", async (req, res) => {
+  const { Fecha, hora, Direccion_Envio, Envio, Total, ID_Cliente } = req.body;
+
+  if (!Fecha || !hora || !Direccion_Envio || !ID_Cliente) {
+    return res
+      .status(400)
+      .json({ error: "Fecha, hora, dirección de envío y cliente son obligatorios" });
+  }
+
+  try {
+    const result = await pool.query(
+      `INSERT INTO "Pedidos"
+        ("Fecha", "hora", "Direccion_Envio", "Envio", "Total", "ID_Cliente")
+       VALUES ($1, $2, $3, $4, $5, $6)
+       RETURNING "Num_Pedido", to_char("Fecha", 'YYYY-MM-DD') AS "Fecha",
+                 "hora", "Direccion_Envio", "Envio", "Total", "ID_Cliente"`,
+      [
+        Fecha,
+        hora,
+        Direccion_Envio,
+        Number(Envio) || 0,
+        Number(Total) || 0,
+        Number(ID_Cliente),
+      ]
+    );
+
+    return res.status(201).json(result.rows[0]);
+  } catch (error) {
+    console.error("Error al crear pedido:", error);
+    return res.status(500).json({ error: "Error al registrar el pedido en la base de datos" });
+  }
+});
+
 // apuntar a un puerto
 const PORT = process.env.PORT || 4000;
 app.listen(PORT, () => {
