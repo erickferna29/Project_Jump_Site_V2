@@ -17,19 +17,20 @@ import BarraBusqueda from "./components/BarraBusqueda";
 import BarraSuperior from "./components/BarraSuperior";
 import Checkout from "./components/Checkout";
 import Slider from "./components/Slider";
+import GestionAdministradores from "./components/GestionAdministradores";
 
 
 export default function App() {
   const [productos, setProductos] = useState<Producto[]>([]);
   const [productoSeleccionado, setProductoSeleccionado] = useState<Producto | null>(null);
   const [irARenta, setIrARenta] = useState(false);
-  const [cargando, setCargando] = useState(true);
+ const [cargando, setCargando] = useState(true);
   const [error, setError] = useState("");
   const [carrito, setCarrito] = useState<{ producto: Producto; fechaRenta: Date; cantidad: number }[]>([]);
   const [mostrarCarrito, setMostrarCarrito] = useState(false);
-  const [vista, setVista] = useState<"catalogo" | "crearCuenta" | "iniciarSesion" | "perfil" | "direcciones" | "pedidos" | "categoria" | "ofertas" | "checkout">("catalogo");
+  const [vista, setVista] = useState<"catalogo" | "crearCuenta" | "iniciarSesion" | "perfil" | "direcciones" | "pedidos" | "categoria" | "ofertas" | "checkout" | "Administradores">("catalogo");
   const [sesionIniciada, setSesionIniciada] = useState(Boolean(localStorage.getItem("usuario")));
-  const [irACheckout, setIrACheckout] = useState(false); 
+   const [irACheckout, setIrACheckout] = useState(false); 
   const [rol, setRol] = useState<string | null>(localStorage.getItem("rol"));
   const [orden, setOrden] = useState("nombre_asc");  
   const [anuncio, setAnuncio] = useState("");
@@ -154,9 +155,11 @@ export default function App() {
     <main className="catalogo">
 
       <BarraSuperior>
-        
-      <MenuLateral onCategorias={() => setVista("categoria")}
+      <MenuLateral 
+      onCategorias={() => setVista("categoria")}
       onOfertas={() => setVista("ofertas")}
+      onAdministradores={() => setVista("Administradores")}
+      rol={rol}
       />
 
       <BarraBusqueda texto={busqueda} onCambiarTexto={setBusqueda} />
@@ -255,6 +258,7 @@ export default function App() {
         <CrearCuenta onVolver={() => setVista("catalogo")} />
       )}
 
+
       {vista === "perfil" && usuario && (
         <VistaPerfil usuario={usuario} onVolver={() => setVista("catalogo")} />
       )}
@@ -306,6 +310,12 @@ export default function App() {
           productos={productosFiltrados}
           onOpen={abrirProducto}
           onVolver={() => setVista("catalogo")}
+        />
+      )}
+
+      {vista === "Administradores" && rol === "admin" && (
+        <GestionAdministradores 
+        onVolver={() => setVista("catalogo")} 
         />
       )}
 

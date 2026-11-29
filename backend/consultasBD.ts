@@ -315,7 +315,7 @@ app.put("/api/clientes/:id", async (req, res) => {
 
 });
 
-//funcion agregar pedidos
+// funcion agregar pedidos
 app.post("/api/pedidos", async (req, res) => {
   const { Fecha, hora, Direccion_Envio, Envio, Total, ID_Cliente } = req.body;
 
@@ -346,6 +346,60 @@ app.post("/api/pedidos", async (req, res) => {
   } catch (error) {
     console.error("Error al crear pedido:", error);
     return res.status(500).json({ error: "Error al registrar el pedido en la base de datos" });
+  }
+});
+
+// funcion para obtener todos los administradores
+app.get("/api/administradores", async (_req, res) => {
+  try {
+    const result = await pool.query(
+      `SELECT "id_admin", "usuario", "nombre_completo", "activo", "fecha_creacion"
+       FROM "Administradores"
+       ORDER BY "id_admin" ASC`
+    );
+    return res.status(200).json(result.rows);
+  } catch (error) {
+    console.error("Error al consultar administradores:", error);
+    return res.status(500).json({ message: "Error al consultar administradores" });
+  }
+});
+
+// funcion para agregar administradores
+app.post("/api/administradores", async (req, res) => {
+  const { usuario, nombre_completo, password } = req.body;
+
+  if (!usuario || !nombre_completo || !password) {
+    return res.status(400).json({
+      message: "Correo, nombre completo y contraseña son obligatorios",
+    });
+  }
+
+  try {
+    const existe = await pool.query(
+      `SELECT "id_admin" FROM "Administradores" WHERE "usuario" = $1`,
+      [usuario]
+    );
+
+    if (existe.rows.length > 0) {
+      return res.status(400).json({
+        message: "Ya existe un administrador con ese usuario/correo",
+      });
+    }
+
+    const result = await pool.query(
+      `INSERT INTO "Administradores" ("usuario", "password", "nombre_completo", "activo", "fecha_creacion")
+       VALUES ($1, $2, $3, TRUE, NOW())
+       RETURNING "id_admin", "usuario", "nombre_completo", "activo", "fecha_creacion"`,
+      [usuario, password, nombre_completo]
+    );
+
+    return res.status(201).json({
+      message: "Administrador agregado con exito",
+      administrador: result.rows[0],
+    });
+  } catch (error) {
+    console.error("Error al agregar administrador:", error);
+    return res.status(500).json({ message: "Error al agregar administrador" });
   }
 });
 
