@@ -1,17 +1,25 @@
 import { useState } from "react";
 
+interface MenuLateralProps {
+  onCategorias: () => void;
+  onOfertas: () => void;
+  onPanelAdmin?: () => void;
+  rol?: string | null;
+}
+
 function MenuLateral({
   onCategorias,
   onOfertas,
-}: {
-  onCategorias: () => void;
-  onOfertas: () => void;
-}) {
+  onPanelAdmin,
+  rol,
+}: MenuLateralProps) {
   const [abierto, setAbierto] = useState(false);
 
   return (
     <div>
-      <button onClick={() => setAbierto(!abierto)}>Menu</button>
+      <button type="button" onClick={() => setAbierto(!abierto)}>
+        Menu
+      </button>
 
       {abierto && (
         <div>
@@ -32,6 +40,18 @@ function MenuLateral({
           >
             Ofertas
           </button>
+
+          {rol === "admin" && onPanelAdmin && (
+            <button
+              type="button"
+              onClick={() => {
+                onPanelAdmin();
+                setAbierto(false);
+              }}
+            >
+              Panel de Admins
+            </button>
+          )}
         </div>
       )}
     </div>

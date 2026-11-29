@@ -22,14 +22,16 @@ function IconoUsuario({
   rol: string | null;
 }) {
   const [abierto, setAbierto] = useState(false);
-  const usuarioGuardado = localStorage.getItem("usuario");
+  const usuarioGuardado = sesionIniciada ? localStorage.getItem("usuario") : null;
   const usuario = usuarioGuardado ? JSON.parse(usuarioGuardado) : null;
 
+const nombreUsuario =
+    usuario?.Nombre || usuario?.nombre_completo || usuario?.nombre || "Usuario";
   return (
     <div>
       <button type="button" onClick={() => setAbierto((prev) => !prev)}>
-        {sesionIniciada && usuario?.Nombre
-          ? `${usuario.Nombre}${rol === "admin" ? " (Admin)" : ""}`
+        {sesionIniciada
+          ? `${nombreUsuario}${rol === "admin" ? " (Admin)" : ""}`
           : "Usuario"}
       </button>
 
