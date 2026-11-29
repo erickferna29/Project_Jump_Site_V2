@@ -31,7 +31,7 @@ export default function VistaPedidoForaneo({
     .join("\n");
 
   const direccionTexto = direccion
-    ? `${direccion.Alias}: ${direccion.Calle_Numero}, ${direccion.Colonia}, C.P. ${direccion.Codigo_Postal}`
+    ? `${direccion.Alias}:, Calle ${direccion.Calle_Numero},Colonia ${direccion.Colonia}, C.P. ${direccion.Codigo_Postal}`
     : "Sin dirección seleccionada";
 
   const mensajeWhatsApp = encodeURIComponent(
