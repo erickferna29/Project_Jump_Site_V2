@@ -1,12 +1,9 @@
-* {
-  box-sizing: border-box;
-}
-
-body {
-  margin: 0;
+html,body {
   font-family: Arial, sans-serif;
   background: #00092d;
   color: #ffffff;
+  margin: 0;
+  padding: 0;
 
 }
 
