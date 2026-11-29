@@ -403,6 +403,26 @@ app.post("/api/administradores", async (req, res) => {
   }
 });
 
+//desactivar administrador
+app.put("/api/administradores/:id/desactivar", async (req, res) => {
+  try {
+    const result = await pool.query(
+      `UPDATE "Administradores" SET "activo" = false WHERE "id_admin" = $1`,
+      [Number(req.params.id)]
+    );
+
+    if (result.rowCount === 0) {
+      return res.status(404).json({ message: "Administrador no encontrado" });
+    }
+
+    return res.json({ message: "Administrador desactivado" });
+  } catch (error) {
+    console.error("Error al desactivar administrador:", error);
+    return res.status(500).json({ message: "Error al desactivar administrador" });
+  }
+});
+
+
 // apuntar a un puerto
 const PORT = process.env.PORT || 4000;
 app.listen(PORT, () => {
