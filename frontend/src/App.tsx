@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import Anuncio from "./components/Anuncio";
 import "./styles/Style1.css";
+import "./styles/BarraSup.css";
 import { TarjetaProducto } from "./components/TarjetaProducto";
 import { DetalleProducto } from "./components/DetalleProducto";
 import type { Producto } from "./components/Interfaces/producto";
@@ -151,221 +152,230 @@ export default function App() {
     );
   });
   return (
-    <main className="catalogo">
+    <>
+      <div className="barra_sup">
+        <BarraSuperior>
+          
+          <div className="menu_lateral">
+            <MenuLateral onCategorias={() => setVista("categoria")}
+            onOfertas={() => setVista("ofertas")}/>
+          </div>
+          <h2>Diversiones Case</h2>
+          <div className="busqueda">
+            <BarraBusqueda texto={busqueda} onCambiarTexto={setBusqueda} />
+          </div>
 
-      <BarraSuperior>
-        
-      <MenuLateral onCategorias={() => setVista("categoria")}
-      onOfertas={() => setVista("ofertas")}
-      />
+          <div className="usuario">
+            <IconoUsuario
+              sesionIniciada={sesionIniciada}
+              rol={rol}
+              onCrearCuenta={() => setVista("crearCuenta")}
+              onIniciarSesion={() => setVista("iniciarSesion")}
+              onVerPerfil={() => setVista("perfil")}
+              onVerDirecciones={() => setVista("direcciones")}
+              onVerPedidos={() => setVista("pedidos")}
+              onCerrarSesion={cerrarSesion}
+            />
+          </div>  
+          <div className="carrito">                   
+            <button type="button" onClick={() => setMostrarCarrito((prev) => !prev)}>
+              Carrito ({carrito.reduce((acc, item) => acc + item.cantidad, 0)})
+            </button>
+            {mostrarCarrito && (
+              <div>
+                {carrito.length === 0 ? (
+                  <p>Carrito vacío</p>
+                ) : (
+                  <>
+                  
+                    <ul>
+                      {carrito.map((item) => (
+                        <li key={`${item.producto.ID}-${item.fechaRenta.getTime()}`}>
+                          {item.producto.Nombre} - {item.fechaRenta.toLocaleString("es-MX")} - $
+                          {Number(item.producto.Precio) * item.cantidad}{" "}
 
-      <BarraBusqueda texto={busqueda} onCambiarTexto={setBusqueda} />
-                      
-      <button type="button" onClick={() => setMostrarCarrito((prev) => !prev)}>
-        Carrito ({carrito.reduce((acc, item) => acc + item.cantidad, 0)})
-      </button>
-      {mostrarCarrito && (
-        <div>
-          {carrito.length === 0 ? (
-            <p>Carrito vacío</p>
-          ) : (
-            <>
-              <ul>
-                {carrito.map((item) => (
-                  <li key={`${item.producto.ID}-${item.fechaRenta.getTime()}`}>
-                    {item.producto.Nombre} - {item.fechaRenta.toLocaleString("es-MX")} - $
-                    {Number(item.producto.Precio) * item.cantidad}{" "}
+                          {item.producto.categorias?.trim().toLowerCase() === "mobiliario" && (
+                            <>
+                              <button
+                                type="button"
+                                disabled={item.cantidad <= 1}
+                                onClick={() =>
+                                  cambiarCantidad(item.producto.ID, item.fechaRenta.getTime(), -1)
+                                }
+                              >
+                                -
+                              </button>
+                              <span> {item.cantidad} </span>
+                              <button
+                                type="button"
+                                disabled={item.cantidad >= Number(item.producto.Stock)}
+                                onClick={() =>
+                                  cambiarCantidad(item.producto.ID, item.fechaRenta.getTime(), 1)
+                                }
+                              >
+                                +
+                              </button>
+                            </>
+                          )}{" "}
 
-                    {item.producto.categorias?.trim().toLowerCase() === "mobiliario" && (
-                      <>
-                        <button
-                          type="button"
-                          disabled={item.cantidad <= 1}
-                          onClick={() =>
-                            cambiarCantidad(item.producto.ID, item.fechaRenta.getTime(), -1)
-                          }
-                        >
-                          -
-                        </button>
-                        <span> {item.cantidad} </span>
-                        <button
-                          type="button"
-                          disabled={item.cantidad >= Number(item.producto.Stock)}
-                          onClick={() =>
-                            cambiarCantidad(item.producto.ID, item.fechaRenta.getTime(), 1)
-                          }
-                        >
-                          +
-                        </button>
-                      </>
-                    )}{" "}
+                          <button
+                            type="button"
+                            onClick={() =>
+                              quitarDelCarrito(item.producto.ID, item.fechaRenta.getTime())
+                            }
+                          >
+                            X
+                          </button>
+                        </li>
+                      ))}
+                    </ul>
+                    <p>
+                      Total: $
+                      {carrito.reduce(
+                        (acc, item) => acc + Number(item.producto.Precio) * item.cantidad,
+                        0
+                      )}
+                    </p>
 
                     <button
                       type="button"
-                      onClick={() =>
-                        quitarDelCarrito(item.producto.ID, item.fechaRenta.getTime())
-                      }
+                      onClick={() => {
+                        setMostrarCarrito(false);
+                        if (!sesionIniciada || !usuario) {
+                          setIrACheckout(true);
+                          setVista("iniciarSesion");
+                        } else {
+                          setVista("checkout");
+                        }
+                      }}
                     >
-                      X
+                      Confirmar renta
                     </button>
-                  </li>
-                ))}
-              </ul>
-              <p>
-                Total: $
-                {carrito.reduce(
-                  (acc, item) => acc + Number(item.producto.Precio) * item.cantidad,
-                  0
+                  </>
                 )}
-              </p>
-
-              <button
-                type="button"
-                onClick={() => {
-                  setMostrarCarrito(false);
-                  if (!sesionIniciada || !usuario) {
-                    setIrACheckout(true);
-                    setVista("iniciarSesion");
-                  } else {
-                    setVista("checkout");
-                  }
-                }}
-              >
-                Confirmar renta
-              </button>
-            </>
-          )}
-        </div>
-      )}
-      
-      <IconoUsuario
-        sesionIniciada={sesionIniciada}
-        rol={rol}
-        onCrearCuenta={() => setVista("crearCuenta")}
-        onIniciarSesion={() => setVista("iniciarSesion")}
-        onVerPerfil={() => setVista("perfil")}
-        onVerDirecciones={() => setVista("direcciones")}
-        onVerPedidos={() => setVista("pedidos")}
-        onCerrarSesion={cerrarSesion}
-      />
-      
-      </BarraSuperior>
-
-      {vista === "crearCuenta" && (
-        <CrearCuenta onVolver={() => setVista("catalogo")} />
-      )}
-
-      {vista === "perfil" && usuario && (
-        <VistaPerfil usuario={usuario} onVolver={() => setVista("catalogo")} />
-      )}
-
-      {vista === "direcciones" && usuario && (
-        <VistaDirecciones
-          clienteId={Number(usuario.ID)}
-          onVolver={() => setVista("catalogo")}
-        />
-      )}
-
-      {vista === "pedidos" && usuario && (
-        <VistaPedidos
-          clienteId={Number(usuario.ID)}
-          onVolver={() => setVista("catalogo")}
-          onCerrarSesion={cerrarSesion}
-        />
-      )}
-
-      {vista === "iniciarSesion" && (
-        <IniciarSesion
-            onVolver={() => {
-              setIrACheckout(false);
-              setVista("catalogo");
-            }}
-            onExito={() => {
-              setSesionIniciada(true);
-              setRol(localStorage.getItem("rol"));
-              if (irACheckout) {
-                setIrACheckout(false);
-                setVista("checkout");
-              } else {
-                setVista("catalogo");
-              }
-            }}
-        />
-      )}
-
-      {vista === "categoria" && (
-        <VistaCategoria
-          productos={productosFiltrados}
-          onOpen={abrirProducto}
-          onVolver={() => setVista("catalogo")}
-        />
-      )}
-
-      {vista === "ofertas" && (
-        <VistaOfertas
-          productos={productosFiltrados}
-          onOpen={abrirProducto}
-          onVolver={() => setVista("catalogo")}
-        />
-      )}
-
-      {vista === "checkout" && usuario && (
-        <Checkout
-          clienteId={Number(usuario.ID)}
-          carrito={carrito}
-          onIrADirecciones={() => setVista("direcciones")}
-          onVolver={() => setVista("catalogo")}
-          onPedidoCompletado={() => {
-            setCarrito([]);
-            setVista("pedidos");
-          }}
-        />
-      )}
-
-      {vista === "catalogo" && (
-        <>
-          <Slider />
-
-          <h1>productos</h1>
-
-          <div className="filtros_orden">
-            <label htmlFor="ordenar-por">Ordenar por:</label>
-            <select
-              id="ordenar-por"
-              value={orden}
-              onChange={(e) => setOrden(e.target.value)}
-            >
-              <option value="nombre_asc">Nombre(A-z)</option>
-              <option value="nombre_desc">Nombre(Z-a)</option>
-              <option value="precio_asc">Precio(Menor a Mayor)</option>
-              <option value="precio_desc">Precio(Mayor a menor)</option>
-            </select>
-
+              </div>
+            )}
           </div>
-          {productosFiltrados.length === 0 ? (
-            <p>No hay productos disponibles.</p>
-          ) : (
-            <div className="contenedor_productos">
-              {productosFiltrados.map((producto) => (
-                <TarjetaProducto
-                  key={producto.ID}
-                  producto={producto}
-                  onOpen={abrirProducto}
-                />
-              ))}
-            </div>
-          )}
-        </>
-      )}
 
-      {productoSeleccionado && (
-        <DetalleProducto
-          producto={productoSeleccionado}
-          irARenta={irARenta}
-          onClose={cerrarProducto}
-          onAgregarAlCarrito={agregarAlCarrito}
-        />
-      )}
+          </BarraSuperior>
+      </div>
+      <main className="catalogo">
+        {vista === "crearCuenta" && (
+          <CrearCuenta onVolver={() => setVista("catalogo")} />
+        )}
+
+        {vista === "perfil" && usuario && (
+          <VistaPerfil usuario={usuario} onVolver={() => setVista("catalogo")} />
+        )}
+
+        {vista === "direcciones" && usuario && (
+          <VistaDirecciones
+            clienteId={Number(usuario.ID)}
+            onVolver={() => setVista("catalogo")}
+          />
+        )}
+
+        {vista === "pedidos" && usuario && (
+          <VistaPedidos
+            clienteId={Number(usuario.ID)}
+            onVolver={() => setVista("catalogo")}
+            onCerrarSesion={cerrarSesion}
+          />
+        )}
+
+        {vista === "iniciarSesion" && (
+          <IniciarSesion
+              onVolver={() => {
+                setIrACheckout(false);
+                setVista("catalogo");
+              }}
+              onExito={() => {
+                setSesionIniciada(true);
+                setRol(localStorage.getItem("rol"));
+                if (irACheckout) {
+                  setIrACheckout(false);
+                  setVista("checkout");
+                } else {
+                  setVista("catalogo");
+                }
+              }}
+          />
+        )}
+
+        {vista === "categoria" && (
+          <VistaCategoria
+            productos={productosFiltrados}
+            onOpen={abrirProducto}
+            onVolver={() => setVista("catalogo")}
+          />
+        )}
+
+        {vista === "ofertas" && (
+          <VistaOfertas
+            productos={productosFiltrados}
+            onOpen={abrirProducto}
+            onVolver={() => setVista("catalogo")}
+          />
+        )}
+
+        {vista === "checkout" && usuario && (
+          <Checkout
+            clienteId={Number(usuario.ID)}
+            carrito={carrito}
+            onIrADirecciones={() => setVista("direcciones")}
+            onVolver={() => setVista("catalogo")}
+            onPedidoCompletado={() => {
+              setCarrito([]);
+              setVista("pedidos");
+            }}
+          />
+        )}
+
+        {vista === "catalogo" && (
+          <>
+            <Slider />
+
+            <h1>productos</h1>
+
+            <div className="filtros_orden">
+              <label htmlFor="ordenar-por">Ordenar por:</label>
+              <select
+                id="ordenar-por"
+                value={orden}
+                onChange={(e) => setOrden(e.target.value)}
+              >
+                <option value="nombre_asc">Nombre(A-z)</option>
+                <option value="nombre_desc">Nombre(Z-a)</option>
+                <option value="precio_asc">Precio(Menor a Mayor)</option>
+                <option value="precio_desc">Precio(Mayor a menor)</option>
+              </select>
+
+            </div>
+            {productosFiltrados.length === 0 ? (
+              <p>No hay productos disponibles.</p>
+            ) : (
+              <div className="contenedor_productos">
+                {productosFiltrados.map((producto) => (
+                  <TarjetaProducto
+                    key={producto.ID}
+                    producto={producto}
+                    onOpen={abrirProducto}
+                  />
+                ))}
+              </div>
+            )}
+          </>
+        )}
+
+        {productoSeleccionado && (
+          <DetalleProducto
+            producto={productoSeleccionado}
+            irARenta={irARenta}
+            onClose={cerrarProducto}
+            onAgregarAlCarrito={agregarAlCarrito}
+          />
+        )}
+      </main>
 
       <footer className="footer_redes">
         <a
@@ -385,6 +395,6 @@ export default function App() {
         <h3>®Todos los Derechos Reservados 2026</h3>
       </footer>
        <Anuncio mensaje={anuncio} />
-    </main>
+       </>
   );
 }
