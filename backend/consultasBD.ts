@@ -22,7 +22,9 @@ app.get("/api/datos", async (req, res) => {
     const ordenParam = String(req.query.orden ?? "nombre_asc");
     const orderByClause = ordenes[ordenParam] ?? '"Nombre" ASC';
 
-    const query = `SELECT * FROM "Productos" ORDER BY ${orderByClause}`;
+    const incluirInactivos = req.query.todos === "1";
+    const where = incluirInactivos ? "" : 'WHERE "Activo" = true';
+    const query = `SELECT * FROM "Productos" ${where} ORDER BY ${orderByClause}`;
     const result = await pool.query(query);
 
     res.json(result.rows);
@@ -465,6 +467,75 @@ app.post("/api/productos", async (req, res) => {
     return res.status(500).json({ message: "Error al agregar producto" });
   }
 })
+
+// modificar producto (Admins)
+app.put("/api/productos/:id", async (req, res) => {
+  const { Nombre, Precio, Medidas, Genero, categorias, Stock, Imagen1, Imagen2, Imagen3, Imagen4 } =
+    req.body;
+
+  if (!Nombre || Precio === "" || Precio == null || !Medidas || !Genero || !categorias || !Imagen1) {
+    return res.status(400).json({
+      message: "Nombre, precio, medidas, género, categoría e imagen principal son obligatorios",
+    });
+  }
+
+  try {
+    const result = await pool.query(
+      `UPDATE "Productos"
+       SET "Nombre" = $1, "Precio" = $2, "Medidas" = $3, "Genero" = $4,
+           "categorias" = $5, "Stock" = $6,
+           "Imagen1" = $7, "Imagen2" = $8, "Imagen3" = $9, "Imagen4" = $10
+       WHERE "ID" = $11`,
+      [
+        String(Nombre).trim(),
+        Number(Precio),
+        String(Medidas).trim(),
+        String(Genero).trim(),
+        String(categorias).trim(),
+        Stock === "" || Stock == null ? null : Number(Stock),
+        String(Imagen1).trim(),
+        Imagen2 ? String(Imagen2).trim() : "",
+        Imagen3 ? String(Imagen3).trim() : "",
+        Imagen4 ? String(Imagen4).trim() : "",
+        Number(req.params.id),
+      ]
+    );
+
+    if (result.rowCount === 0) {
+      return res.status(404).json({ message: "Producto no encontrado" });
+    }
+
+    return res.json({ message: "Producto actualizado" });
+  } catch (error) {
+    console.error("Error al modificar producto:", error);
+    return res.status(500).json({ message: "Error al modificar el producto" });
+  }
+});
+
+// activar o desactivar producto (Admins)
+app.put("/api/productos/:id/estado", async (req, res) => {
+  const { activo } = req.body;
+
+  if (typeof activo !== "boolean") {
+    return res.status(400).json({ message: "El estado es obligatorio" });
+  }
+
+  try {
+    const result = await pool.query(
+      `UPDATE "Productos" SET "Activo" = $1 WHERE "ID" = $2`,
+      [activo, Number(req.params.id)]
+    );
+
+    if (result.rowCount === 0) {
+      return res.status(404).json({ message: "Producto no encontrado" });
+    }
+
+    return res.json({ message: activo ? "Producto activado" : "Producto desactivado" });
+  } catch (error) {
+    console.error("Error al cambiar estado del producto:", error);
+    return res.status(500).json({ message: "Error al cambiar el estado del producto" });
+  }
+});
 //desactivar administrador
 app.put("/api/administradores/:id/desactivar", async (req, res) => {
   try {

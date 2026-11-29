@@ -23,7 +23,7 @@ import GestionAdministradores from "./components/GestionAdministradores";
 import PanelAdmin from "./components/PanelAdmin";
 import VistaOrdenesAdmin from "./components/VistaOrdenesAdmin";
 import VistaProductosAdmin from "./components/VistaProductosAdmin";
-import AgregarProducto from "./components/AgregarProducto";
+//import AgregarProducto from "./components/AgregarProducto";
 import VistaPedidoForaneo from "./components/VistaPedidoForaneo";
 import RecuperarPassword from "./components/RecuperarPassword";
 import RestablecerPassword from "./components/RestablecerPassword";
@@ -55,7 +55,6 @@ export default function App() {
     | "Administradores"
     | "adminOrdenes"
     | "adminProductos"
-    | "agregarProductos"
     | "recuperar"
     | "restablecer"
   >(tokenRecuperacion ? "restablecer" : "catalogo");
@@ -200,7 +199,6 @@ export default function App() {
             <MenuLateral
               onCategorias={() => setVista("categoria")}
               onOfertas={() => setVista("ofertas")}
-              onAgregarProductos={() => setVista("agregarProductos")}
               onPanelAdmin={() => setVista("panelAdmin")}
               rol={rol}
             />
@@ -401,17 +399,11 @@ export default function App() {
 
         {vista === "adminProductos" && rol === "admin" && (
           <VistaProductosAdmin
-            productos={productos}
-            onVolver={() => setVista("catalogo")}
+            onVolver={() => setVista("panelAdmin")}
+            onCambio={() => setRecargaProductos((prev) => prev + 1)}
           />
         )}
 
-        {vista === "agregarProductos" && rol === "admin" && (
-          <AgregarProducto
-            onVolver={() => setVista("catalogo")}
-            onProductoAgregado={() => setRecargaProductos((prev) => prev + 1)}
-          />
-        )}
 
         {vista === "checkout" && usuario && (
           <Checkout

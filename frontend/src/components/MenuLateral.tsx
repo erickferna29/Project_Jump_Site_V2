@@ -4,7 +4,6 @@ interface MenuLateralProps {
   onCategorias: () => void;
   onOfertas: () => void;
   onPanelAdmin?: () => void;
-  onAgregarProductos?: () => void;
   rol?: string | null;
 }
 
@@ -12,7 +11,6 @@ function MenuLateral({
   onCategorias,
   onOfertas,
   onPanelAdmin,
-  onAgregarProductos,
   rol,
 }: MenuLateralProps) {
   const [abierto, setAbierto] = useState(false);
@@ -52,18 +50,6 @@ function MenuLateral({
               }}
             >
               Panel de Admins
-            </button>
-          )}
-
-          {rol === "admin" && onAgregarProductos && (
-            <button
-              type="button"
-              onClick={() => {
-                onAgregarProductos();
-                setAbierto(false);
-              }}
-            >
-              Agregar Productos
             </button>
           )}
         </div>

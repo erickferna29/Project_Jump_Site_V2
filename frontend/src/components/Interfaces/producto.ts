@@ -10,4 +10,5 @@ export interface Producto {
   Imagen3: string;
   Imagen4: string;
   Stock: number;
+  Activo?: boolean;
 }
