@@ -3,9 +3,11 @@ import { useState } from "react";
 function IniciarSesion({
   onVolver,
   onExito,
+  onOlvide,
 }: {
   onVolver: () => void;
   onExito: () => void;
+  onOlvide: () => void;
 }) {
   const [correo, setCorreo] = useState("");
   const [password, setPassword] = useState("");
@@ -81,6 +83,9 @@ function IniciarSesion({
       {mensaje && <p>{mensaje}</p>}
 
       <button onClick={entrar}>Entrar</button>
+      <button type="button" onClick={onOlvide}>
+        ¿Olvidaste tu contraseña?
+      </button>
     </main>
   );
 }
