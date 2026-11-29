@@ -23,6 +23,7 @@ import GestionAdministradores from "./components/GestionAdministradores";
 import PanelAdmin from "./components/PanelAdmin";
 import VistaOrdenesAdmin from "./components/VistaOrdenesAdmin";
 import VistaProductosAdmin from "./components/VistaProductosAdmin";
+import AgregarProducto from './components/AgregarProducto';
 import VistaPedidoForaneo from "./components/VistaPedidoForaneo";
 
 
@@ -34,6 +35,7 @@ export default function App() {
   const [error, setError] = useState("");
   const [carrito, setCarrito] = useState<{ producto: Producto; fechaRenta: Date; cantidad: number }[]>([]);
   const [mostrarCarrito, setMostrarCarrito] = useState(false);
+  const [vista, setVista] = useState<"catalogo" | "crearCuenta" | "iniciarSesion" | "perfil" | "direcciones" | "pedidos" | "categoria" | "ofertas" | "checkout" | "Administradores" | "panelAdmin" | "adminOrdenes" | "adminProductos" | "agregarProductos">("catalogo");
   const [vista, setVista] = useState<
     | "catalogo"
     | "crearCuenta"
@@ -56,6 +58,8 @@ export default function App() {
   const [orden, setOrden] = useState("nombre_asc");  
   const [anuncio, setAnuncio] = useState("");
   const [busqueda, setBusqueda] = useState("");
+  const [recargaProductos, setRecargaProductos] = useState(0);
+  
   const [datosForaneo, setDatosForaneo] = useState<{
   direccion: Direccion;
   fecha: string;
@@ -95,7 +99,7 @@ export default function App() {
 
     cargarProductos();
     return () => controlador.abort();
-}, [orden]);
+  }, [orden, recargaProductos]);
 
   function abrirProducto(producto: Producto, renta = false) {
     setProductoSeleccionado(producto);
@@ -177,6 +181,16 @@ export default function App() {
     );
   });
   return (
+    <main className="catalogo">
+
+      <BarraSuperior>
+      <MenuLateral 
+      onCategorias={() => setVista("categoria")}
+      onOfertas={() => setVista("ofertas")}
+      onAgregarProductos={() => setVista("agregarProductos")}
+      onPanelAdmin={() => setVista("panelAdmin")}
+      rol={rol}
+      />
     <>
       <div className="barra_sup">
         <BarraSuperior>
@@ -363,8 +377,18 @@ export default function App() {
       )}
 
       {vista === "adminProductos" && rol === "admin" && (
-        <VistaProductosAdmin onVolver={() => setVista("panelAdmin")} />
-      )}
+       <VistaProductosAdmin
+         productos={productos}
+         onVolver={() => setVista("catalogo")}
+        />
+        )}
+
+        {vista === "agregarProductos" && rol === "admin" && (
+       <AgregarProducto
+         onVolver={() => setVista("catalogo")}
+        onProductoAgregado={() => setRecargaProductos((prev) => prev + 1)}
+  />
+)}
 
       {vista === "checkout" && usuario && (
         <Checkout

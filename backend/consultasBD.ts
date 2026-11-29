@@ -432,6 +432,37 @@ app.post("/api/administradores", async (req, res) => {
   }
 });
 
+// funcion para agregar productos (Admins)
+app.post("/api/productos", async (req, res) => {
+  const { Nombre, Precio, Medidas, Genero, categorias, Imagen1, Imagen2, Imagen3, Imagen4} = req.body;
+
+  if (!Nombre || !Precio || !Medidas || !Genero || !categorias || !Imagen1) {
+    return res.status(400).json({
+      message: 
+        "Nombre, precio, medidas, genero, categoria y imagen son obligatorios",
+    });
+  }
+
+  try {
+    const result = await pool.query(
+      `INSERT INTO "Productos" ("Nombre", "Precio", "Medidas", "Genero", "categorias", "Imagen1", "Imagen2", "Imagen3", "Imagen4")
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)
+       RETURNING *`,
+       [String(Nombre).trim(), Number(Precio), String(Medidas).trim(), 
+        String(Genero).trim(), String(categorias).trim(), String(Imagen1).trim(), Imagen2 ? String(Imagen2).trim() : "", Imagen3 ? String(Imagen3).trim() : "",
+        Imagen4 ? String(Imagen4).trim() : "",
+       ]
+    );
+
+    return res.status(201).json({
+      message: "Producto agregado con exito",
+      producto: result.rows[0],
+    });
+  } catch (error) {
+    console.error("Error al agregar producto:", error);
+    return res.status(500).json({ message: "Error al agregar producto" });
+  }
+})
 //desactivar administrador
 app.put("/api/administradores/:id/desactivar", async (req, res) => {
   try {
