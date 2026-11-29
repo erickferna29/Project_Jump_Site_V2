@@ -2,6 +2,8 @@ import "dotenv/config";
 import express from "express";
 import cors from "cors";
 import { pool } from "./conexionBD";
+import crypto from "crypto";
+import { enviarCorreoRecuperacion } from "./enviarCorreo";
 
 const app = express();
 app.use(cors());
@@ -482,6 +484,88 @@ app.put("/api/administradores/:id/desactivar", async (req, res) => {
   }
 });
 
+
+//pedir recuperacion de contraseña (manda el correo)
+app.post("/api/auth/recuperar", async (req, res) => {
+  const { correo } = req.body;
+
+  if (!correo || !String(correo).trim()) {
+    return res.status(400).json({ message: "El correo es obligatorio" });
+  }
+
+  const correoLimpio = String(correo).trim();
+
+  try {
+    const existe = await pool.query(
+      `SELECT "ID" FROM "Clientes" WHERE "Correo" = $1`,
+      [correoLimpio]
+    );
+
+    if (existe.rows.length > 0) {
+      const token = crypto.randomBytes(32).toString("hex");
+      const tokenHash = crypto.createHash("sha256").update(token).digest("hex");
+
+      await pool.query(
+        `DELETE FROM "Recuperacion_Tokens" WHERE "Correo" = $1`,
+        [correoLimpio]
+      );
+      await pool.query(
+        `INSERT INTO "Recuperacion_Tokens" ("Correo", "Token", "Expiracion")
+         VALUES ($1, $2, NOW() + INTERVAL '1 hour')`,
+        [correoLimpio, tokenHash]
+      );
+
+      const frontend = process.env.FRONTEND_URL ?? "http://localhost:5173";
+      await enviarCorreoRecuperacion(correoLimpio, `${frontend}/?token=${token}`);
+    }
+
+    return res.status(200).json({
+      message: "Si el correo está registrado, te enviamos un mensaje para cambiar tu contraseña",
+    });
+  } catch (error) {
+    console.error("Error al enviar correo de recuperacion:", error);
+    return res.status(500).json({ message: "No se pudo enviar el correo" });
+  }
+});
+
+// cambiar la contraseña con el token del correo
+app.post("/api/auth/restablecer", async (req, res) => {
+  const { token, password } = req.body;
+
+  if (!token || !password) {
+    return res.status(400).json({ message: "El enlace y la contraseña son obligatorios" });
+  }
+
+  try {
+    const tokenHash = crypto.createHash("sha256").update(String(token)).digest("hex");
+
+    const registro = await pool.query(
+      `SELECT "Correo" FROM "Recuperacion_Tokens"
+       WHERE "Token" = $1 AND "Expiracion" > NOW()`,
+      [tokenHash]
+    );
+
+    if (registro.rows.length === 0) {
+      return res.status(400).json({ message: "El enlace no es válido o ya venció" });
+    }
+
+    const correo = registro.rows[0].Correo;
+
+    await pool.query(
+      `UPDATE "Clientes" SET "Password" = $1 WHERE "Correo" = $2`,
+      [password, correo]
+    );
+    await pool.query(
+      `DELETE FROM "Recuperacion_Tokens" WHERE "Correo" = $1`,
+      [correo]
+    );
+
+    return res.status(200).json({ message: "Contraseña actualizada" });
+  } catch (error) {
+    console.error("Error al restablecer contraseña:", error);
+    return res.status(500).json({ message: "No se pudo cambiar la contraseña" });
+  }
+});
 
 // apuntar a un puerto
 const PORT = process.env.PORT || 4000;

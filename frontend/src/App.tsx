@@ -25,23 +25,9 @@ import VistaOrdenesAdmin from "./components/VistaOrdenesAdmin";
 import VistaProductosAdmin from "./components/VistaProductosAdmin";
 import AgregarProducto from "./components/AgregarProducto";
 import VistaPedidoForaneo from "./components/VistaPedidoForaneo";
+import RecuperarPassword from "./components/RecuperarPassword";
+import RestablecerPassword from "./components/RestablecerPassword";
 
-type VistaApp =
-  | "catalogo"
-  | "crearCuenta"
-  | "iniciarSesion"
-  | "perfil"
-  | "direcciones"
-  | "pedidos"
-  | "categoria"
-  | "ofertas"
-  | "checkout"
-  | "pedidoForaneo"
-  | "panelAdmin"
-  | "Administradores"
-  | "adminOrdenes"
-  | "adminProductos"
-  | "agregarProductos";
 
 export default function App() {
   const [productos, setProductos] = useState<Producto[]>([]);
@@ -51,7 +37,27 @@ export default function App() {
   const [error, setError] = useState("");
   const [carrito, setCarrito] = useState<{ producto: Producto; fechaRenta: Date; cantidad: number }[]>([]);
   const [mostrarCarrito, setMostrarCarrito] = useState(false);
-  const [vista, setVista] = useState<VistaApp>("catalogo");
+  const [tokenRecuperacion] = useState(
+    () => new URLSearchParams(window.location.search).get("token") ?? ""
+  );
+  const [vista, setVista] = useState<
+    | "catalogo"
+    | "crearCuenta"
+    | "iniciarSesion"
+    | "perfil"
+    | "direcciones"
+    | "pedidos"
+    | "categoria"
+    | "ofertas"
+    | "checkout"
+    | "pedidoForaneo"
+    | "panelAdmin"
+    | "Administradores"
+    | "adminOrdenes"
+    | "adminProductos"
+    | "recuperar"
+    | "restablecer"
+  >(tokenRecuperacion ? "restablecer" : "catalogo");
   const [sesionIniciada, setSesionIniciada] = useState(Boolean(localStorage.getItem("usuario")));
   const [irACheckout, setIrACheckout] = useState(false);
   const [rol, setRol] = useState<string | null>(localStorage.getItem("rol"));
@@ -145,6 +151,10 @@ export default function App() {
     setSesionIniciada(false);
     setRol(null);
     setVista("catalogo");
+  }
+
+  function limpiarUrl() {
+    window.history.replaceState({}, "", window.location.pathname);
   }
 
   function cambiarCantidad(
@@ -317,24 +327,43 @@ export default function App() {
           />
         )}
 
-        {vista === "iniciarSesion" && (
-          <IniciarSesion
-            onVolver={() => {
+      {vista === "iniciarSesion" && (
+        <IniciarSesion
+          onVolver={() => {
+            setIrACheckout(false);
+            setVista("catalogo");
+          }}
+          onOlvide={() => setVista("recuperar")}
+          onExito={() => {
+            setSesionIniciada(true);
+            setRol(localStorage.getItem("rol"));
+            if (irACheckout) {
               setIrACheckout(false);
+              setVista("checkout");
+            } else {
               setVista("catalogo");
-            }}
-            onExito={() => {
-              setSesionIniciada(true);
-              setRol(localStorage.getItem("rol"));
-              if (irACheckout) {
-                setIrACheckout(false);
-                setVista("checkout");
-              } else {
-                setVista("catalogo");
-              }
-            }}
-          />
-        )}
+            }
+          }}
+        />
+      )}
+
+      {vista === "recuperar" && (
+        <RecuperarPassword onVolver={() => setVista("iniciarSesion")} />
+      )}
+
+      {vista === "restablecer" && tokenRecuperacion && (
+        <RestablecerPassword
+          token={tokenRecuperacion}
+          onVolver={() => {
+            limpiarUrl();
+            setVista("catalogo");
+          }}
+          onIrAIniciarSesion={() => {
+            limpiarUrl();
+            setVista("iniciarSesion");
+          }}
+        />
+      )}
 
         {vista === "categoria" && (
           <VistaCategoria
