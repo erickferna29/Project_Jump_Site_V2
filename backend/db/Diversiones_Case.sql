@@ -173,7 +173,8 @@ CREATE TABLE public."Pedidos" (
     "Envio" numeric(10,2),
     "Total" numeric(10,2),
     "ID_Cliente" integer,
-    id_admin integer
+    id_admin integer,
+    "Activo" boolean DEFAULT true NOT NULL
 );
 ALTER TABLE ONLY public."Pedidos" ALTER COLUMN "Num_Pedido" SET (pg_attver=26525088);
 ALTER TABLE ONLY public."Pedidos" ALTER COLUMN "Fecha" SET (pg_attver=26525088);
