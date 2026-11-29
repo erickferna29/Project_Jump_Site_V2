@@ -5,6 +5,7 @@ import "./styles/BarraSup.css";
 import { TarjetaProducto } from "./components/TarjetaProducto";
 import { DetalleProducto } from "./components/DetalleProducto";
 import type { Producto } from "./components/Interfaces/producto";
+import type { Direccion } from "./components/Interfaces/direccion";
 import VistaPerfil from "./components/VistaPerfil";
 import VistaDirecciones from "./components/VistaDirecciones";
 import VistaPedidos from "./components/VistaPedidos";
@@ -22,6 +23,7 @@ import GestionAdministradores from "./components/GestionAdministradores";
 import PanelAdmin from "./components/PanelAdmin";
 import VistaOrdenesAdmin from "./components/VistaOrdenesAdmin";
 import VistaProductosAdmin from "./components/VistaProductosAdmin";
+import VistaPedidoForaneo from "./components/VistaPedidoForaneo";
 
 
 export default function App() {
@@ -32,14 +34,33 @@ export default function App() {
   const [error, setError] = useState("");
   const [carrito, setCarrito] = useState<{ producto: Producto; fechaRenta: Date; cantidad: number }[]>([]);
   const [mostrarCarrito, setMostrarCarrito] = useState(false);
-  const [vista, setVista] = useState<"catalogo" | "crearCuenta" | "iniciarSesion" | "perfil" | "direcciones" | "pedidos" | "categoria" | "ofertas" | "checkout" | "Administradores" | "panelAdmin" | "adminOrdenes" | "adminProductos">("catalogo");
+  const [vista, setVista] = useState<
+    | "catalogo"
+    | "crearCuenta"
+    | "iniciarSesion"
+    | "perfil"
+    | "direcciones"
+    | "pedidos"
+    | "categoria"
+    | "ofertas"
+    | "checkout"
+    | "pedidoForaneo"
+    | "panelAdmin"
+    | "Administradores"
+    | "adminOrdenes"
+    | "adminProductos"
+  >("catalogo");
   const [sesionIniciada, setSesionIniciada] = useState(Boolean(localStorage.getItem("usuario")));
-   const [irACheckout, setIrACheckout] = useState(false); 
+  const [irACheckout, setIrACheckout] = useState(false); 
   const [rol, setRol] = useState<string | null>(localStorage.getItem("rol"));
   const [orden, setOrden] = useState("nombre_asc");  
   const [anuncio, setAnuncio] = useState("");
   const [busqueda, setBusqueda] = useState("");
-  
+  const [datosForaneo, setDatosForaneo] = useState<{
+  direccion: Direccion;
+  fecha: string;
+  hora: string;
+  } | null>(null);
   const temporizador = useRef<number | undefined>(undefined);
   
 
@@ -355,6 +376,21 @@ export default function App() {
             setCarrito([]);
             setVista("pedidos");
           }}
+          onPedidoForaneo={(datos) => {
+            setDatosForaneo(datos);
+            setVista("pedidoForaneo");
+          }}
+        />
+      )}
+
+      {vista === "pedidoForaneo" && (
+        <VistaPedidoForaneo
+          direccion={datosForaneo?.direccion ?? null}
+          carrito={carrito}
+          fecha={datosForaneo?.fecha ?? ""}
+          hora={datosForaneo?.hora ?? ""}
+          onVolverCheckout={() => setVista("checkout")}
+          onVolverCatalogo={() => setVista("catalogo")}
         />
       )}
 
@@ -402,26 +438,25 @@ export default function App() {
           onAgregarAlCarrito={agregarAlCarrito}
         />
       )}
-
-      <footer className="footer_redes">
-        <a
-          href="https://www.instagram.com/diversiones_case?knvt=MWFtY29xcG8wOXBzdA=="
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          Instagram
-        </a>
-        <a
-          href="https://www.facebook.com/share/19rJY3epYu/"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          Facebook
-        </a>
-        <h3>®Todos los Derechos Reservados 2026</h3>
-      </footer>
        <Anuncio mensaje={anuncio} />
     </main>
+    <footer className="footer_redes">
+      <a
+        href="https://www.instagram.com/diversiones_case?knvt=MWFtY29xcG8wOXBzdA=="
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        Instagram
+      </a>
+      <a
+        href="https://www.facebook.com/share/19rJY3epYu/"
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        Facebook
+      </a>
+      <h3>®Todos los Derechos Reservados 2026</h3>
+    </footer>
   </>
   );
 }

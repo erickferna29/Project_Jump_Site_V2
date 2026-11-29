@@ -51,7 +51,7 @@ function VistaPedidos({
           <h3>Pedido #{p.Num_Pedido}</h3>
           <p>Fecha: {p.Fecha} {p.hora}</p>
           <p>Dirección de envío: {p.Direccion_Envio}</p>
-          <p>Envío: ${p.Envio}</p>
+          <p>Envío: {Number(p.Envio) === 0 ? "Gratis" : `$${p.Envio}`}</p>          
           <p>Total: ${p.Total}</p>
         </div>
       ))}
