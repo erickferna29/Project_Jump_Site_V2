@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import Anuncio from "./components/Anuncio";
 import "./styles/Style1.css";
-import "./styles/BarraSup.css";
 import { TarjetaProducto } from "./components/TarjetaProducto";
 import { DetalleProducto } from "./components/DetalleProducto";
 import type { Producto } from "./components/Interfaces/producto";
@@ -209,19 +208,20 @@ export default function App() {
 
                     <button
                       type="button"
-                      onClick={() => {
-                        setMostrarCarrito(false);
-                        if (!sesionIniciada || !usuario) {
-                          setIrACheckout(true);
-                          setVista("iniciarSesion");
-                        } else {
-                          setVista("checkout");
-                        }
-                      }}
+                      onClick={() =>
+                        quitarDelCarrito(item.producto.ID, item.fechaRenta.getTime())
+                      }
                     >
-                      Confirmar renta
+                      X
                     </button>
-                  </>
+                  </li>
+                ))}
+              </ul>
+              <p>
+                Total: $
+                {carrito.reduce(
+                  (acc, item) => acc + Number(item.producto.Precio) * item.cantidad,
+                  0
                 )}
               </p>
 
@@ -292,46 +292,10 @@ export default function App() {
               setRol(localStorage.getItem("rol"));
               if (irACheckout) {
                 setIrACheckout(false);
+                setVista("checkout");
+              } else {
                 setVista("catalogo");
-              }}
-              onExito={() => {
-                setSesionIniciada(true);
-                setRol(localStorage.getItem("rol"));
-                if (irACheckout) {
-                  setIrACheckout(false);
-                  setVista("checkout");
-                } else {
-                  setVista("catalogo");
-                }
-              }}
-          />
-        )}
-
-        {vista === "categoria" && (
-          <VistaCategoria
-            productos={productosFiltrados}
-            onOpen={abrirProducto}
-            onVolver={() => setVista("catalogo")}
-          />
-        )}
-
-        {vista === "ofertas" && (
-          <VistaOfertas
-            productos={productosFiltrados}
-            onOpen={abrirProducto}
-            onVolver={() => setVista("catalogo")}
-          />
-        )}
-
-        {vista === "checkout" && usuario && (
-          <Checkout
-            clienteId={Number(usuario.ID)}
-            carrito={carrito}
-            onIrADirecciones={() => setVista("direcciones")}
-            onVolver={() => setVista("catalogo")}
-            onPedidoCompletado={() => {
-              setCarrito([]);
-              setVista("pedidos");
+              }
             }}
         />
       )}
@@ -405,32 +369,31 @@ export default function App() {
               <option value="precio_desc">Precio(Mayor a menor)</option>
             </select>
 
+          </div>
+          {productosFiltrados.length === 0 ? (
+            <p>No hay productos disponibles.</p>
+          ) : (
+            <div className="contenedor_productos">
+              {productosFiltrados.map((producto) => (
+                <TarjetaProducto
+                  key={producto.ID}
+                  producto={producto}
+                  onOpen={abrirProducto}
+                />
+              ))}
             </div>
-            {productosFiltrados.length === 0 ? (
-              <p>No hay productos disponibles.</p>
-            ) : (
-              <div className="contenedor_productos">
-                {productosFiltrados.map((producto) => (
-                  <TarjetaProducto
-                    key={producto.ID}
-                    producto={producto}
-                    onOpen={abrirProducto}
-                  />
-                ))}
-              </div>
-            )}
-          </>
-        )}
+          )}
+        </>
+      )}
 
-        {productoSeleccionado && (
-          <DetalleProducto
-            producto={productoSeleccionado}
-            irARenta={irARenta}
-            onClose={cerrarProducto}
-            onAgregarAlCarrito={agregarAlCarrito}
-          />
-        )}
-      </main>
+      {productoSeleccionado && (
+        <DetalleProducto
+          producto={productoSeleccionado}
+          irARenta={irARenta}
+          onClose={cerrarProducto}
+          onAgregarAlCarrito={agregarAlCarrito}
+        />
+      )}
 
       <footer className="footer_redes">
         <a
@@ -450,6 +413,6 @@ export default function App() {
         <h3>®Todos los Derechos Reservados 2026</h3>
       </footer>
        <Anuncio mensaje={anuncio} />
-       </>
+    </main>
   );
 }
