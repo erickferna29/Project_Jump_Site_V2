@@ -40,7 +40,7 @@ export default function App() {
   const [tokenRecuperacion] = useState(
     () => new URLSearchParams(window.location.search).get("token") ?? ""
   );
-  const [vista, setVista] = useState<
+   const [vista, setVista] = useState<
     | "catalogo"
     | "crearCuenta"
     | "iniciarSesion"
@@ -55,6 +55,7 @@ export default function App() {
     | "Administradores"
     | "adminOrdenes"
     | "adminProductos"
+    | "agregarProductos"
     | "recuperar"
     | "restablecer"
   >(tokenRecuperacion ? "restablecer" : "catalogo");
