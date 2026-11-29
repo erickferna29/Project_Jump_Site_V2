@@ -219,7 +219,8 @@ CREATE TABLE public."Productos" (
     "Imagen2" character varying(255),
     "Imagen3" character varying(255),
     "Imagen4" character varying(255),
-    "Stock" integer
+    "Stock" integer,
+    "Activo" boolean DEFAULT true NOT NULL
 );
 ALTER TABLE ONLY public."Productos" ALTER COLUMN "ID" SET (pg_attver=26544984);
 ALTER TABLE ONLY public."Productos" ALTER COLUMN "Nombre" SET (pg_attver=26544984);
