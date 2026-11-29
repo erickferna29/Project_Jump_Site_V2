@@ -18,17 +18,20 @@ import BarraSuperior from "./components/BarraSuperior";
 import Checkout from "./components/Checkout";
 import Slider from "./components/Slider";
 import GestionAdministradores from "./components/GestionAdministradores";
+import PanelAdmin from "./components/PanelAdmin";
+import VistaOrdenesAdmin from "./components/VistaOrdenesAdmin";
+import VistaProductosAdmin from "./components/VistaProductosAdmin";
 
 
 export default function App() {
   const [productos, setProductos] = useState<Producto[]>([]);
   const [productoSeleccionado, setProductoSeleccionado] = useState<Producto | null>(null);
   const [irARenta, setIrARenta] = useState(false);
- const [cargando, setCargando] = useState(true);
+  const [cargando, setCargando] = useState(true);
   const [error, setError] = useState("");
   const [carrito, setCarrito] = useState<{ producto: Producto; fechaRenta: Date; cantidad: number }[]>([]);
   const [mostrarCarrito, setMostrarCarrito] = useState(false);
-  const [vista, setVista] = useState<"catalogo" | "crearCuenta" | "iniciarSesion" | "perfil" | "direcciones" | "pedidos" | "categoria" | "ofertas" | "checkout" | "Administradores">("catalogo");
+  const [vista, setVista] = useState<"catalogo" | "crearCuenta" | "iniciarSesion" | "perfil" | "direcciones" | "pedidos" | "categoria" | "ofertas" | "checkout" | "Administradores" | "panelAdmin" | "adminOrdenes" | "adminProductos">("catalogo");
   const [sesionIniciada, setSesionIniciada] = useState(Boolean(localStorage.getItem("usuario")));
    const [irACheckout, setIrACheckout] = useState(false); 
   const [rol, setRol] = useState<string | null>(localStorage.getItem("rol"));
@@ -158,7 +161,7 @@ export default function App() {
       <MenuLateral 
       onCategorias={() => setVista("categoria")}
       onOfertas={() => setVista("ofertas")}
-      onAdministradores={() => setVista("Administradores")}
+      onPanelAdmin={() => setVista("panelAdmin")}
       rol={rol}
       />
 
@@ -313,10 +316,25 @@ export default function App() {
         />
       )}
 
-      {vista === "Administradores" && rol === "admin" && (
-        <GestionAdministradores 
-        onVolver={() => setVista("catalogo")} 
+            {vista === "panelAdmin" && rol === "admin" && (
+        <PanelAdmin
+          onAdministradores={() => setVista("Administradores")}
+          onOrdenes={() => setVista("adminOrdenes")}
+          onProductos={() => setVista("adminProductos")}
+          onVolver={() => setVista("catalogo")}
         />
+      )}
+
+      {vista === "Administradores" && rol === "admin" && (
+        <GestionAdministradores onVolver={() => setVista("panelAdmin")} />
+      )}
+
+      {vista === "adminOrdenes" && rol === "admin" && (
+        <VistaOrdenesAdmin onVolver={() => setVista("panelAdmin")} />
+      )}
+
+      {vista === "adminProductos" && rol === "admin" && (
+        <VistaProductosAdmin onVolver={() => setVista("panelAdmin")} />
       )}
 
       {vista === "checkout" && usuario && (
