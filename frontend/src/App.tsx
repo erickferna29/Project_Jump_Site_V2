@@ -21,6 +21,7 @@ import GestionAdministradores from "./components/GestionAdministradores";
 import PanelAdmin from "./components/PanelAdmin";
 import VistaOrdenesAdmin from "./components/VistaOrdenesAdmin";
 import VistaProductosAdmin from "./components/VistaProductosAdmin";
+import AgregarProducto from './components/AgregarProducto';
 
 
 export default function App() {
@@ -31,13 +32,14 @@ export default function App() {
   const [error, setError] = useState("");
   const [carrito, setCarrito] = useState<{ producto: Producto; fechaRenta: Date; cantidad: number }[]>([]);
   const [mostrarCarrito, setMostrarCarrito] = useState(false);
-  const [vista, setVista] = useState<"catalogo" | "crearCuenta" | "iniciarSesion" | "perfil" | "direcciones" | "pedidos" | "categoria" | "ofertas" | "checkout" | "Administradores" | "panelAdmin" | "adminOrdenes" | "adminProductos">("catalogo");
+  const [vista, setVista] = useState<"catalogo" | "crearCuenta" | "iniciarSesion" | "perfil" | "direcciones" | "pedidos" | "categoria" | "ofertas" | "checkout" | "Administradores" | "panelAdmin" | "adminOrdenes" | "adminProductos" | "agregarProductos">("catalogo");
   const [sesionIniciada, setSesionIniciada] = useState(Boolean(localStorage.getItem("usuario")));
    const [irACheckout, setIrACheckout] = useState(false); 
   const [rol, setRol] = useState<string | null>(localStorage.getItem("rol"));
   const [orden, setOrden] = useState("nombre_asc");  
   const [anuncio, setAnuncio] = useState("");
   const [busqueda, setBusqueda] = useState("");
+  const [recargaProductos, setRecargaProductos] = useState(0);
   
   const temporizador = useRef<number | undefined>(undefined);
   
@@ -73,7 +75,7 @@ export default function App() {
 
     cargarProductos();
     return () => controlador.abort();
-}, [orden]);
+  }, [orden, recargaProductos]);
 
   function abrirProducto(producto: Producto, renta = false) {
     setProductoSeleccionado(producto);
@@ -161,6 +163,7 @@ export default function App() {
       <MenuLateral 
       onCategorias={() => setVista("categoria")}
       onOfertas={() => setVista("ofertas")}
+      onAgregarProductos={() => setVista("agregarProductos")}
       onPanelAdmin={() => setVista("panelAdmin")}
       rol={rol}
       />
@@ -334,8 +337,18 @@ export default function App() {
       )}
 
       {vista === "adminProductos" && rol === "admin" && (
-        <VistaProductosAdmin onVolver={() => setVista("panelAdmin")} />
-      )}
+       <VistaProductosAdmin
+         productos={productos}
+         onVolver={() => setVista("catalogo")}
+        />
+        )}
+
+        {vista === "agregarProductos" && rol === "admin" && (
+       <AgregarProducto
+         onVolver={() => setVista("catalogo")}
+        onProductoAgregado={() => setRecargaProductos((prev) => prev + 1)}
+  />
+)}
 
       {vista === "checkout" && usuario && (
         <Checkout
