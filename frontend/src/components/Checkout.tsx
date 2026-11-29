@@ -4,20 +4,14 @@ import type { Direccion } from "./Interfaces/direccion";
 
 const API = "http://localhost:4000/api";
 
-// Coordenadas base en Los Mochis, Sinaloa (ajusta a la ubicación exacta de tu bodega/local)
-const BASE_LAT = 25.790466;
-const BASE_LNG = -108.985886;
-const RADIO_MAXIMO_KM = 3;
-const COSTO_ENVIO_EXTRA = 100;
-
 interface ItemCarrito {
   producto: Producto;
   fechaRenta: Date;
   cantidad: number;
 }
 
-interface DireccionConDistancia extends Direccion {
-  distanciaKm: number;
+interface DireccionValidada extends Direccion {
+  esLosMochis: boolean;
 }
 
 interface CheckoutProps {
@@ -26,41 +20,45 @@ interface CheckoutProps {
   onIrADirecciones: () => void;
   onVolver: () => void;
   onPedidoCompletado: () => void;
+  onPedidoForaneo: (datos: {
+    direccion: Direccion;
+    fecha: string;
+    hora: string;
+  }) => void;
 }
 
-function calcularDistanciaKm(lat1: number, lon1: number, lat2: number, lon2: number): number {
-  const R = 6371;
-  const dLat = ((lat2 - lat1) * Math.PI) / 180;
-  const dLon = ((lon2 - lon1) * Math.PI) / 180;
-  const a =
-    Math.sin(dLat / 2) * Math.sin(dLat / 2) +
-    Math.cos((lat1 * Math.PI) / 180) *
-      Math.cos((lat2 * Math.PI) / 180) *
-      Math.sin(dLon / 2) *
-      Math.sin(dLon / 2);
-  const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
-  return R * c;
+function esCodigoPostalLosMochis(cp: string): boolean {
+  const num = Number(cp.trim());
+  return num >= 81200 && num <= 81296;
 }
 
-async function obtenerDistanciaDireccion(dir: Direccion): Promise<number> {
+async function verificarCiudadLosMochis(dir: Direccion): Promise<boolean> {
+  // 1. Validación inmediata por C.P. urbano de Los Mochis (81200 - 81296)
+  if (esCodigoPostalLosMochis(dir.Codigo_Postal)) {
+    return true;
+  }
+
+  // 2. Respaldo con Nominatim si el C.P. no está en ese rango
   try {
     const query = encodeURIComponent(
-      `${dir.Calle_Numero}, ${dir.Colonia}, ${dir.Codigo_Postal}, Los Mochis, Sinaloa, Mexico`
+      `${dir.Calle_Numero}, ${dir.Colonia}, ${dir.Codigo_Postal}, Sinaloa, Mexico`
     );
     const res = await fetch(
-      `https://nominatim.openstreetmap.org/search?format=json&limit=1&q=${query}`
+      `https://nominatim.openstreetmap.org/search?format=json&addressdetails=1&limit=1&q=${query}`
     );
-    if (!res.ok) return 0;
+    if (!res.ok) return false;
+
     const resultados = await res.json();
-    if (!Array.isArray(resultados) || resultados.length === 0) return 0;
+    if (!Array.isArray(resultados) || resultados.length === 0) return false;
 
-    const lat = Number(resultados[0].lat);
-    const lon = Number(resultados[0].lon);
-    if (Number.isNaN(lat) || Number.isNaN(lon)) return 0;
+    const address = resultados[0].address ?? {};
+    const localidad = String(
+      address.city || address.town || address.village || address.suburb || ""
+    ).toLowerCase();
 
-    return calcularDistanciaKm(BASE_LAT, BASE_LNG, lat, lon);
+    return localidad.includes("los mochis");
   } catch {
-    return 0;
+    return false;
   }
 }
 
@@ -70,8 +68,9 @@ export default function Checkout({
   onIrADirecciones,
   onVolver,
   onPedidoCompletado,
+  onPedidoForaneo,
 }: CheckoutProps) {
-  const [direcciones, setDirecciones] = useState<DireccionConDistancia[]>([]);
+  const [direcciones, setDirecciones] = useState<DireccionValidada[]>([]);
   const [direccionId, setDireccionId] = useState<number | "">("");
   const [cargandoDir, setCargandoDir] = useState(true);
   const [enviando, setEnviando] = useState(false);
@@ -95,17 +94,17 @@ export default function Checkout({
         }
 
         const datos: Direccion[] = await respuesta.json();
-        const conDistancias = await Promise.all(
+        const validadas = await Promise.all(
           datos.map(async (d) => ({
             ...d,
-            distanciaKm: await obtenerDistanciaDireccion(d),
+            esLosMochis: await verificarCiudadLosMochis(d),
           }))
         );
 
         if (!cancelado) {
-          setDirecciones(conDistancias);
-          if (conDistancias.length > 0) {
-            setDireccionId(conDistancias[0].ID_Direccion);
+          setDirecciones(validadas);
+          if (validadas.length > 0) {
+            setDireccionId(validadas[0].ID_Direccion);
           }
         }
       } catch (err) {
@@ -130,8 +129,8 @@ export default function Checkout({
     (d) => d.ID_Direccion === Number(direccionId)
   );
 
-  const fueraDeRango = direccionSeleccionada
-    ? direccionSeleccionada.distanciaKm > RADIO_MAXIMO_KM
+  const esForaneo = direccionSeleccionada
+    ? !direccionSeleccionada.esLosMochis
     : false;
 
   const subtotal = carrito.reduce(
@@ -139,17 +138,21 @@ export default function Checkout({
     0
   );
 
-  const envio = !direccionSeleccionada
-    ? 0
-    : fueraDeRango
-      ? COSTO_ENVIO_EXTRA
-      : 0;
-
+  const envio = 0;
   const total = subtotal + envio;
 
   async function manejarSubmit(e: React.FormEvent) {
     e.preventDefault();
-    if (!direccionSeleccionada || fueraDeRango || carrito.length === 0) return;
+    if (!direccionSeleccionada || carrito.length === 0) return;
+
+    if (esForaneo) {
+      onPedidoForaneo({
+        direccion: direccionSeleccionada,
+        fecha,
+        hora,
+      });
+      return;
+    }
 
     try {
       setEnviando(true);
@@ -173,14 +176,9 @@ export default function Checkout({
           Fecha: fecha,
           hora: `${hora}:00`,
           Direccion_Envio: direccionTexto,
-          Envio: Number(envio.toFixed(2)),
+          Envio: 0,
           Total: Number(total.toFixed(2)),
           ID_Cliente: clienteId,
-          items: carrito.map((item) => ({
-            id_producto: item.producto.ID,
-            cantidad: item.cantidad,
-            fechaRenta: item.fechaRenta,
-          })),
         }),
       });
 
@@ -228,7 +226,7 @@ export default function Checkout({
                   {direcciones.map((dir) => (
                     <option key={dir.ID_Direccion} value={dir.ID_Direccion}>
                       {dir.Alias} — {dir.Calle_Numero}, {dir.Colonia}, C.P.{" "}
-                      {dir.Codigo_Postal} ({dir.distanciaKm.toFixed(1)} km)
+                      {dir.Codigo_Postal} ({dir.esLosMochis ? "Los Mochis" : "Foráneo"})
                     </option>
                   ))}
                 </select>
@@ -239,10 +237,10 @@ export default function Checkout({
             )}
           </div>
 
-          {fueraDeRango && (
-            <p className="error_envio">
-              Esta dirección está a más de {RADIO_MAXIMO_KM} km a la redonda desde
-              Los Mochis. Solo se permiten entregas dentro de {RADIO_MAXIMO_KM} km.
+          {esForaneo && (
+            <p className="aviso_foraneo">
+              Esta dirección está fuera de Los Mochis. Continúa para contactar
+              al gestor de pedidos por WhatsApp.
             </p>
           )}
 
@@ -266,21 +264,23 @@ export default function Checkout({
             />
           </div>
 
-          <div className="resumen_totales">
-            <p>Subtotal: ${subtotal.toFixed(2)}</p>
-            <p>Envío: ${envio.toFixed(2)}</p>
-            <strong>Total: ${total.toFixed(2)}</strong>
-          </div>
+        <div className="resumen_totales">
+          <p>Subtotal: ${subtotal.toFixed(2)}</p>
+          <p>Envío: {envio === 0 ? "Gratis" : `$${Number(envio).toFixed(2)}`}</p>
+          <strong>Total: ${total.toFixed(2)}</strong>
+        </div>
 
           {errorMsg && <p>{errorMsg}</p>}
 
           <button
             type="submit"
-            disabled={
-              enviando || !direccionSeleccionada || fueraDeRango || carrito.length === 0
-            }
+            disabled={enviando || !direccionSeleccionada || carrito.length === 0}
           >
-            {enviando ? "Confirmando..." : "Confirmar pedido"}
+            {enviando
+              ? "Confirmando..."
+              : esForaneo
+                ? "Continuar a pedido foráneo"
+                : "Confirmar pedido"}
           </button>
         </form>
       )}
