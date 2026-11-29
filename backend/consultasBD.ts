@@ -349,6 +349,35 @@ app.post("/api/pedidos", async (req, res) => {
   }
 });
 
+//ordenes pedidos para el panel de admin
+app.get("/api/pedidos", async (req, res) => {
+  try {
+    const filtros: Record<string, string> = {
+      activas: 'WHERE p."Activo" = true',
+      inactivas: 'WHERE p."Activo" = false',
+      todas: "",
+    };
+
+    const estado = String(req.query.estado ?? "todas");
+    const where = filtros[estado] ?? "";
+
+    const result = await pool.query(
+      `SELECT p."Num_Pedido", to_char(p."Fecha", 'YYYY-MM-DD') AS "Fecha",
+              p."hora", p."Direccion_Envio", p."Envio", p."Total", p."Activo",
+              c."Nombre" AS "Cliente", c."Num_cel"
+       FROM "Pedidos" p
+       LEFT JOIN "Clientes" c ON c."ID" = p."ID_Cliente"
+       ${where}
+       ORDER BY p."Fecha" DESC, p."hora" DESC`
+    );
+
+    res.json(result.rows);
+  } catch (error) {
+    console.error("Error al consultar pedidos:", error);
+    res.status(500).json({ error: "Error al consultar la base de datos" });
+  }
+});
+
 // funcion para obtener todos los administradores
 app.get("/api/administradores", async (_req, res) => {
   try {
@@ -434,6 +463,25 @@ app.post("/api/productos", async (req, res) => {
     return res.status(500).json({ message: "Error al agregar producto" });
   }
 })
+//desactivar administrador
+app.put("/api/administradores/:id/desactivar", async (req, res) => {
+  try {
+    const result = await pool.query(
+      `UPDATE "Administradores" SET "activo" = false WHERE "id_admin" = $1`,
+      [Number(req.params.id)]
+    );
+
+    if (result.rowCount === 0) {
+      return res.status(404).json({ message: "Administrador no encontrado" });
+    }
+
+    return res.json({ message: "Administrador desactivado" });
+  } catch (error) {
+    console.error("Error al desactivar administrador:", error);
+    return res.status(500).json({ message: "Error al desactivar administrador" });
+  }
+});
+
 
 // apuntar a un puerto
 const PORT = process.env.PORT || 4000;
