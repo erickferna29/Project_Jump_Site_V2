@@ -1,0 +1,50 @@
+.barra_sup {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 56px;
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  background-color: #2c312d;
+  padding: 10px 24px;
+  position: sticky;
+  top: 0;
+  z-index: 1000;
+}
+
+.izquierda {
+  display: flex;
+  align-items: center;
+  gap: 1px;
+}
+
+.izquierda h2 {
+  white-space: nowrap;
+}
+
+.busqueda {
+  flex: 1;
+  max-width: 450px;
+  display: flex;
+  margin-left: 27%;
+}
+
+.busqueda input {
+  width: 100%;
+  padding: 6px 12px;
+  border-radius: 6px;
+  border: none;
+  color: #000000;
+}
+
+.derecha {
+  display: flex;
+}
+
+.usuario {
+  margin-left: 25%;
+  position: relative;
+}
+.carrito {
+    
+}

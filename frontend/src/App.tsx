@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import Anuncio from "./components/Anuncio";
 import "./styles/Style1.css";
+import "./styles/BarraSup.css";
 import { TarjetaProducto } from "./components/TarjetaProducto";
 import { DetalleProducto } from "./components/DetalleProducto";
 import type { Producto } from "./components/Interfaces/producto";
@@ -155,125 +156,132 @@ export default function App() {
     );
   });
   return (
-    <main className="catalogo">
-
-      <BarraSuperior>
-      <MenuLateral 
-      onCategorias={() => setVista("categoria")}
-      onOfertas={() => setVista("ofertas")}
-      onPanelAdmin={() => setVista("panelAdmin")}
-      rol={rol}
-      />
-
-      <BarraBusqueda texto={busqueda} onCambiarTexto={setBusqueda} />
-                      
-      <button type="button" onClick={() => setMostrarCarrito((prev) => !prev)}>
-        Carrito ({carrito.reduce((acc, item) => acc + item.cantidad, 0)})
-      </button>
-      {mostrarCarrito && (
-        <div>
-          {carrito.length === 0 ? (
-            <p>Carrito vacío</p>
-          ) : (
-            <>
-              <ul>
-                {carrito.map((item) => (
-                  <li key={`${item.producto.ID}-${item.fechaRenta.getTime()}`}>
-                    {item.producto.Nombre} - {item.fechaRenta.toLocaleString("es-MX")} - $
-                    {Number(item.producto.Precio) * item.cantidad}{" "}
-
-                    {item.producto.categorias?.trim().toLowerCase() === "mobiliario" && (
-                      <>
-                        <button
-                          type="button"
-                          disabled={item.cantidad <= 1}
-                          onClick={() =>
-                            cambiarCantidad(item.producto.ID, item.fechaRenta.getTime(), -1)
-                          }
-                        >
-                          -
-                        </button>
-                        <span> {item.cantidad} </span>
-                        <button
-                          type="button"
-                          disabled={item.cantidad >= Number(item.producto.Stock)}
-                          onClick={() =>
-                            cambiarCantidad(item.producto.ID, item.fechaRenta.getTime(), 1)
-                          }
-                        >
-                          +
-                        </button>
-                      </>
-                    )}{" "}
-
-                    <button
-                      type="button"
-                      onClick={() =>
-                        quitarDelCarrito(item.producto.ID, item.fechaRenta.getTime())
-                      }
-                    >
-                      X
-                    </button>
-                  </li>
-                ))}
-              </ul>
-              <p>
-                Total: $
-                {carrito.reduce(
-                  (acc, item) => acc + Number(item.producto.Precio) * item.cantidad,
-                  0
-                )}
-              </p>
-
-              <button
-                type="button"
-                onClick={() => {
-                  setMostrarCarrito(false);
-                  if (!sesionIniciada || !usuario) {
-                    setIrACheckout(true);
-                    setVista("iniciarSesion");
-                  } else {
-                    setVista("checkout");
-                  }
-                }}
-              >
-                Confirmar renta
-              </button>
-            </>
-          )}
+    <>
+      <div className="barra_sup">
+        <BarraSuperior>
+        <div className="menu_lateral">
+          <MenuLateral 
+          onCategorias={() => setVista("categoria")}
+          onOfertas={() => setVista("ofertas")}
+          onPanelAdmin={() => setVista("panelAdmin")}
+          rol={rol}
+          />
         </div>
-      )}
-      
-      <IconoUsuario
-        sesionIniciada={sesionIniciada}
-        rol={rol}
-        onCrearCuenta={() => setVista("crearCuenta")}
-        onIniciarSesion={() => setVista("iniciarSesion")}
-        onVerPerfil={() => setVista("perfil")}
-        onVerDirecciones={() => setVista("direcciones")}
-        onVerPedidos={() => setVista("pedidos")}
-        onCerrarSesion={cerrarSesion}
+        <h2>Diversiones CASE</h2>
+        <div className="busqueda">
+          <BarraBusqueda texto={busqueda} onCambiarTexto={setBusqueda} />
+        </div>
+        <div className="usuario">
+          <IconoUsuario
+              sesionIniciada={sesionIniciada}
+              rol={rol}
+              onCrearCuenta={() => setVista("crearCuenta")}
+              onIniciarSesion={() => setVista("iniciarSesion")}
+              onVerPerfil={() => setVista("perfil")}
+              onVerDirecciones={() => setVista("direcciones")}
+              onVerPedidos={() => setVista("pedidos")}
+              onCerrarSesion={cerrarSesion}
+          />
+        </div>
+        <div className="carrito">
+          <button type="button" onClick={() => setMostrarCarrito((prev) => !prev)}>
+            Carrito ({carrito.reduce((acc, item) => acc + item.cantidad, 0)})
+          </button>
+          {mostrarCarrito && (
+            <div>
+              {carrito.length === 0 ? (
+                <p>Carrito vacío</p>
+              ) : (
+                <>
+                  <ul>
+                    {carrito.map((item) => (
+                      <li key={`${item.producto.ID}-${item.fechaRenta.getTime()}`}>
+                        {item.producto.Nombre} - {item.fechaRenta.toLocaleString("es-MX")} - $
+                        {Number(item.producto.Precio) * item.cantidad}{" "}
+
+                        {item.producto.categorias?.trim().toLowerCase() === "mobiliario" && (
+                          <>
+                            <button
+                              type="button"
+                              disabled={item.cantidad <= 1}
+                              onClick={() =>
+                                cambiarCantidad(item.producto.ID, item.fechaRenta.getTime(), -1)
+                              }
+                            >
+                              -
+                            </button>
+                            <span> {item.cantidad} </span>
+                            <button
+                              type="button"
+                              disabled={item.cantidad >= Number(item.producto.Stock)}
+                              onClick={() =>
+                                cambiarCantidad(item.producto.ID, item.fechaRenta.getTime(), 1)
+                              }
+                            >
+                              +
+                            </button>
+                          </>
+                        )}{" "}
+
+                        <button
+                          type="button"
+                          onClick={() =>
+                            quitarDelCarrito(item.producto.ID, item.fechaRenta.getTime())
+                          }
+                        >
+                          X
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                  <p>
+                    Total: $
+                    {carrito.reduce(
+                      (acc, item) => acc + Number(item.producto.Precio) * item.cantidad,
+                      0
+                    )}
+                  </p>
+
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setMostrarCarrito(false);
+                      if (!sesionIniciada || !usuario) {
+                        setIrACheckout(true);
+                        setVista("iniciarSesion");
+                      } else {
+                        setVista("checkout");
+                      }
+                    }}
+                  >
+                    Confirmar renta
+                  </button>
+                </>
+              )}
+            </div>
+          )}   
+        </div>
+  
+        </BarraSuperior>
+      </div>
+      <main className="catalogo">
+    {vista === "crearCuenta" && (
+      <CrearCuenta onVolver={() => setVista("catalogo")} />
+    )}
+
+
+    {vista === "perfil" && usuario && (
+      <VistaPerfil usuario={usuario} onVolver={() => setVista("catalogo")} />
+    )}
+
+    {vista === "direcciones" && usuario && (
+      <VistaDirecciones
+        clienteId={Number(usuario.ID)}
+        onVolver={() => setVista("catalogo")}
       />
-      
-      </BarraSuperior>
+    )}
 
-      {vista === "crearCuenta" && (
-        <CrearCuenta onVolver={() => setVista("catalogo")} />
-      )}
-
-
-      {vista === "perfil" && usuario && (
-        <VistaPerfil usuario={usuario} onVolver={() => setVista("catalogo")} />
-      )}
-
-      {vista === "direcciones" && usuario && (
-        <VistaDirecciones
-          clienteId={Number(usuario.ID)}
-          onVolver={() => setVista("catalogo")}
-        />
-      )}
-
-      {vista === "pedidos" && usuario && (
+    {vista === "pedidos" && usuario && (
         <VistaPedidos
           clienteId={Number(usuario.ID)}
           onVolver={() => setVista("catalogo")}
@@ -414,5 +422,6 @@ export default function App() {
       </footer>
        <Anuncio mensaje={anuncio} />
     </main>
+  </>
   );
 }
