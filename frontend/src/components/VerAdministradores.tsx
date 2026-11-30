@@ -58,36 +58,61 @@ function VerAdministradores({ onVolver }: { onVolver: () => void }) {
     }
   }
 
-  return (
-    <main>
-      <button onClick={onVolver}>← Volver</button>
+    return (
+    <main className="cuenta_pagina">
+      <button type="button" className="form_volver" onClick={onVolver}>
+        ← Volver
+      </button>
 
       <h1>Administradores registrados</h1>
 
-      {error && <p>{error}</p>}
+      {error && <p className="form_mensaje">{error}</p>}
       {cargando && <p>Cargando...</p>}
 
-      {administradores.map((admin) => (
-        <div key={admin.id_admin}>
-          <h3>{admin.nombre_completo}</h3>
-          <p>ID: {admin.id_admin}</p>
-          <p>Correo: {admin.usuario}</p>
-          <p>Estado: {admin.activo === false ? "Inactivo" : "Activo"}</p>
+      <div className="cuenta_lista">
+        {administradores.map((admin) => (
+          <article key={admin.id_admin} className="form_tarjeta">
+            <h3>{admin.nombre_completo}</h3>
+            <span className="etiqueta_estado">
+              {admin.activo === false ? "Inactivo" : "Activo"}
+            </span>
+            <p>ID: {admin.id_admin}</p>
+            <p>Correo: {admin.usuario}</p>
 
-          {admin.activo !== false &&
-            (confirmandoId === admin.id_admin ? (
-              <>
-                <span>¿Desactivar este administrador? </span>
-                <button onClick={() => desactivar(admin.id_admin)}>Sí</button>
-                <button onClick={() => setConfirmandoId(null)}>No</button>
-              </>
-            ) : (
-              <button onClick={() => setConfirmandoId(admin.id_admin)}>
-                Desactivar
-              </button>
-            ))}
-        </div>
-      ))}
+            {admin.activo !== false && (
+              <div className="cuenta_acciones">
+                {confirmandoId === admin.id_admin ? (
+                  <>
+                    <span>¿Desactivar este administrador?</span>
+                    <button
+                      type="button"
+                      className="btn_secundario"
+                      onClick={() => desactivar(admin.id_admin)}
+                    >
+                      Sí
+                    </button>
+                    <button
+                      type="button"
+                      className="btn_secundario"
+                      onClick={() => setConfirmandoId(null)}
+                    >
+                      No
+                    </button>
+                  </>
+                ) : (
+                  <button
+                    type="button"
+                    className="btn_secundario"
+                    onClick={() => setConfirmandoId(admin.id_admin)}
+                  >
+                    Desactivar
+                  </button>
+                )}
+              </div>
+            )}
+          </article>
+        ))}
+      </div>
     </main>
   );
 }

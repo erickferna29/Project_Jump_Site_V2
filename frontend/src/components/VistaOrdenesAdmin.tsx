@@ -1,12 +1,11 @@
 import { useState } from "react";
+import { FaTruck, FaPlus } from "react-icons/fa";
 import MostrarOrdenes from "./MostrarOrdenes";
 import AgregarOrden from "./AgregarOrden";
-import RegistrarOrdenManual from "./RegistrarOrdenManual";
+import PanelBotones from "./PanelBotones";
 
 function VistaOrdenesAdmin({ onVolver }: { onVolver: () => void }) {
-  const [seccion, setSeccion] = useState<
-    "menu" | "mostrar" | "agregar" | "manual"
-  >("menu");
+  const [seccion, setSeccion] = useState<"menu" | "mostrar" | "agregar">("menu");
 
   if (seccion === "mostrar") {
     return <MostrarOrdenes onVolver={() => setSeccion("menu")} />;
@@ -16,30 +15,20 @@ function VistaOrdenesAdmin({ onVolver }: { onVolver: () => void }) {
     return <AgregarOrden onVolver={() => setSeccion("menu")} />;
   }
 
-  if (seccion === "manual") {
-    return (
-      <RegistrarOrdenManual
-        onVolver={() => setSeccion("menu")}
-        onOrdenCreada={() => setSeccion("mostrar")}
-      />
-    );
-  }
-
   return (
-    <main>
-      <button type="button" onClick={onVolver}>
+    <main className="cuenta_pagina">
+      <button type="button" className="form_volver" onClick={onVolver}>
         ← Volver
       </button>
 
       <h1>Ordenes</h1>
 
-      <button type="button" onClick={() => setSeccion("mostrar")}>
-        Mostrar ordenes
-      </button>
-      
-      <button type="button" onClick={() => setSeccion("manual")}>
-        Registrar orden manual
-      </button>
+      <PanelBotones
+        opciones={[
+          { texto: "Mostrar ordenes", icono: <FaTruck size={48} />, accion: () => setSeccion("mostrar") },
+          { texto: "Agregar ordenes", icono: <FaPlus size={48} />, accion: () => setSeccion("agregar") },
+        ]}
+      />
     </main>
   );
 }

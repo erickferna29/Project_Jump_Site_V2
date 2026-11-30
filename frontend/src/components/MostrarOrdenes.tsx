@@ -19,6 +19,10 @@ interface OrdenAdmin {
   fecha_pago?: string | null;
 }
 
+function esImagen(url: string) {
+  return url.startsWith("data:image") || /^https?:\/\//.test(url) || url.startsWith("/");
+}
+
 function MostrarOrdenes({ onVolver }: { onVolver: () => void }) {
   const [ordenes, setOrdenes] = useState<OrdenAdmin[]>([]);
   const [filtro, setFiltro] = useState("todas");
@@ -95,89 +99,100 @@ function MostrarOrdenes({ onVolver }: { onVolver: () => void }) {
   }
 
   return (
-    <main>
-      <button type="button" onClick={onVolver}>
+    <main className="cuenta_pagina">
+      <button type="button" className="form_volver" onClick={onVolver}>
         ← Volver
       </button>
 
       <h1>Ordenes</h1>
 
-      <label htmlFor="filtro-ordenes">Mostrar: </label>
-      <select
-        id="filtro-ordenes"
-        value={filtro}
-        onChange={(e) => setFiltro(e.target.value)}
-      >
-        <option value="todas">Todas</option>
-        <option value="pendientes">Pendientes de pago</option>
-        <option value="en_revision">En revisión</option>
-        <option value="pagados">Pagadas</option>
-        <option value="rechazados">Rechazadas</option>
-      </select>
+      <div className="filtros_orden">
+        <label htmlFor="filtro-ordenes">Mostrar:</label>
+        <select
+          id="filtro-ordenes"
+          value={filtro}
+          onChange={(e) => setFiltro(e.target.value)}
+        >
+          <option value="todas">Todas</option>
+          <option value="pendientes">Pendientes de pago</option>
+          <option value="en_revision">En revisión</option>
+          <option value="pagados">Pagadas</option>
+          <option value="rechazados">Rechazadas</option>
+        </select>
+      </div>
 
-      {error && <p>No se pudieron cargar o actualizar las ordenes: {error}</p>}
+      {error && (
+        <p className="form_mensaje">
+          No se pudieron cargar o actualizar las ordenes: {error}
+        </p>
+      )}
       {cargando && <p>Cargando...</p>}
       {!cargando && !error && ordenes.length === 0 && <p>No hay ordenes.</p>}
 
-      {ordenes.map((o) => {
-        const estadoPago = o.estado_pago ?? "pendiente";
-        const envioNum = Number(o.Envio) || 0;
-        const ocupada = actualizandoId === o.Num_Pedido;
+      <div className="cuenta_lista">
+        {ordenes.map((o) => {
+          const estadoPago = o.estado_pago ?? "pendiente";
+          const envioNum = Number(o.Envio) || 0;
+          const ocupada = actualizandoId === o.Num_Pedido;
 
-        return (
-          <div key={o.Num_Pedido} className="tarjeta_orden_admin">
-            <h3>Orden #{o.Num_Pedido}</h3>
-            <p>
-              Estado de pago: <strong>{estadoPago}</strong>
-            </p>
-            {o.metodo_pago && <p>Método de pago: {o.metodo_pago}</p>}
-            {o.fecha_pago && <p>Fecha de pago: {o.fecha_pago}</p>}
-            <p>
-              Cliente: {o.Cliente ?? "Sin cliente"} {o.Num_cel && `(${o.Num_cel})`}
-            </p>
-            <p>
-              Fecha: {o.Fecha} {o.hora}
-            </p>
-            <p>Dirección de envío: {o.Direccion_Envio}</p>
-            <p>Envío: {envioNum === 0 ? "Gratis" : `$${envioNum.toFixed(2)}`}</p>
-            <p>Total: ${Number(o.Total).toFixed(2)}</p>
+          return (
+            <article key={o.Num_Pedido} className="form_tarjeta">
+              <h3>Orden #{o.Num_Pedido}</h3>
+              <span className="etiqueta_estado">{estadoPago.replace(/_/g, " ")}</span>
 
-            {o.comprobante_url && (
-              <div className="comprobante_admin">
-                <p>Comprobante:</p>
-                {o.comprobante_url.startsWith("data:image") ||
-                o.comprobante_url.startsWith("http") ? (
+              <p>
+                Cliente: {o.Cliente ?? "Sin cliente"} {o.Num_cel && `(${o.Num_cel})`}
+              </p>
+              <p>
+                Fecha: {o.Fecha} {o.hora}
+              </p>
+              <p>Dirección de envío: {o.Direccion_Envio}</p>
+              <p>Envío: {envioNum === 0 ? "Gratis" : `$${envioNum}`}</p>
+              <p>
+                <strong>Total: ${o.Total}</strong>
+              </p>
+              {o.metodo_pago && <p>Método de pago: {o.metodo_pago}</p>}
+              {o.fecha_pago && <p>Fecha de pago: {o.fecha_pago}</p>}
+
+              {o.comprobante_url &&
+                (esImagen(o.comprobante_url) ? (
                   <img
+                    className="comprobante_img"
                     src={o.comprobante_url}
-                    alt={`Comprobante de la orden #${o.Num_Pedido}`}
-                    style={{ maxWidth: "240px", display: "block", marginBottom: "8px" }}
+                    alt={`Comprobante de la orden ${o.Num_Pedido}`}
                   />
                 ) : (
-                  <p>Comprobante adjunto registrado</p>
-                )}
-              </div>
-            )}
+                  <p>
+                    <a href={o.comprobante_url} target="_blank" rel="noopener noreferrer">
+                      Ver comprobante
+                    </a>
+                  </p>
+                ))}
 
-            <div className="acciones_pago">
-              <button
-                type="button"
-                disabled={ocupada || estadoPago === "pagado"}
-                onClick={() => cambiarEstadoPago(o.Num_Pedido, "pagado")}
-              >
-                {ocupada ? "Guardando..." : "Aprobar pago"}
-              </button>
-
-              <button
-                type="button"
-                disabled={ocupada || estadoPago === "rechazado"}
-                onClick={() => cambiarEstadoPago(o.Num_Pedido, "rechazado")}
-              >
-                {ocupada ? "Guardando..." : "Rechazar pago"}
-              </button>
-            </div>
-          </div>
-        );
-      })}
+              {o.comprobante_url && estadoPago !== "pagado" && (
+                <div className="cuenta_acciones">
+                  <button
+                    type="button"
+                    className="btn_secundario"
+                    disabled={ocupada}
+                    onClick={() => cambiarEstadoPago(o.Num_Pedido, "pagado")}
+                  >
+                    Marcar pagado
+                  </button>
+                  <button
+                    type="button"
+                    className="btn_secundario"
+                    disabled={ocupada}
+                    onClick={() => cambiarEstadoPago(o.Num_Pedido, "rechazado")}
+                  >
+                    Rechazar
+                  </button>
+                </div>
+              )}
+            </article>
+          );
+        })}
+      </div>
     </main>
   );
 }
