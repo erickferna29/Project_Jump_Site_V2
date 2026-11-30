@@ -485,7 +485,7 @@ export default function App() {
           <>
             <Slider />
 
-            <h1>productos</h1>
+            <h1>Productos</h1>
 
             {cargando && <p>Cargando productos...</p>}
             {error && <p>{error}</p>}
