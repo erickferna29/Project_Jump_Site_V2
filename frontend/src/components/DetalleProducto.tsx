@@ -3,6 +3,7 @@ import DatePicker, { registerLocale } from "react-datepicker";
 import { es } from "date-fns/locale/es";
 import "react-datepicker/dist/react-datepicker.css";
 import "../styles/Style1.css";
+import "../styles/BarraSup.css";
 import type { Producto } from "./Interfaces/producto";
 
 registerLocale("es", es);
@@ -11,13 +12,16 @@ interface DetalleProductoProps {
   producto: Producto;
   irARenta: boolean;
   onClose: () => void;
-  onAgregarAlCarrito: (producto: Producto, fechaRenta: Date) => void;}
+  onAgregarAlCarrito: (producto: Producto, fechaRenta: Date) => void;
+}
 
 function rutaImagen(imagen: string): string {
-  if (!imagen){ 
-    return "";
-  }
-  if (imagen.startsWith("http://") || imagen.startsWith("https://") || imagen.startsWith("/")) {
+  if (!imagen) return "";
+  if (
+    imagen.startsWith("http://") ||
+    imagen.startsWith("https://") ||
+    imagen.startsWith("/")
+  ) {
     return imagen;
   }
   return `/img/${imagen}`;
@@ -29,34 +33,61 @@ export function DetalleProducto({
   onClose,
   onAgregarAlCarrito,
 }: DetalleProductoProps) {
-  const imagenes = [
+  const candidatas = [
     producto.Imagen1,
     producto.Imagen2,
     producto.Imagen3,
     producto.Imagen4,
-  ].filter(Boolean);
+  ]
+    .map((img) => (typeof img === "string" ? img.trim() : ""))
+    .filter(
+      (img) =>
+        img.length > 0 &&
+        img.toLowerCase() !== "null" &&
+        img.toLowerCase() !== "undefined"
+    );
 
-  const [imagenActual, setImagenActual] = useState(0);
+  const [imagenesFuncionando, setImagenesFuncionando] = useState<string[]>([]);
+  const [indiceImagen, setIndiceImagen] = useState(0);
   const [fechaRenta, setFechaRenta] = useState<Date | null>(null);
-  const [mostrarRenta, setMostrarRenta] = useState(irARenta);
+  const [, setMostrarRenta] = useState(irARenta);
 
   useEffect(() => {
-    setImagenActual(0);
+    setImagenesFuncionando([]);
+    setIndiceImagen(0);
+    setFechaRenta(null);
     setMostrarRenta(irARenta);
   }, [producto.ID, irARenta]);
 
+  function marcarCargada(url: string) {
+    setImagenesFuncionando((prev) => {
+      if (prev.includes(url)) return prev;
+      return candidatas.filter((c) => prev.includes(c) || c === url);
+    });
+  }
+
+  function marcarFallida(url: string) {
+    setImagenesFuncionando((prev) => prev.filter((c) => c !== url));
+  }
+
+  const indiceSeguro =
+    imagenesFuncionando.length === 0
+      ? 0
+      : Math.min(indiceImagen, imagenesFuncionando.length - 1);
+  const imagenActual = imagenesFuncionando[indiceSeguro] ?? "";
+  const puedeAlternar = imagenesFuncionando.length > 1;
+
   function cambiarImagen(direccion: number) {
-    if (imagenes.length === 0){ 
-      return;
-    }
-    setImagenActual((actual) => (actual + direccion + imagenes.length) % imagenes.length);
+    if (!puedeAlternar) return;
+    setIndiceImagen(
+      (actual) =>
+        (actual + direccion + imagenesFuncionando.length) %
+        imagenesFuncionando.length
+    );
   }
 
   function agregarCarrito() {
-    if (!fechaRenta) {
-      return
-    };
-
+    if (!fechaRenta) return;
     onAgregarAlCarrito(producto, fechaRenta);
     onClose();
   }
@@ -70,73 +101,113 @@ export function DetalleProducto({
         aria-label={`Detalle de ${producto.Nombre}`}
         onClick={(e) => e.stopPropagation()}
       >
-        <button className="cerrar_modal" type="button" onClick={onClose} aria-label="Cerrar">
+        <button
+          className="cerrar_modal"
+          type="button"
+          onClick={onClose}
+          aria-label="Cerrar"
+        >
           ✕
         </button>
 
-        {/* columna izquierda imagen*/}
+        {/* Verificación silenciosa de qué imágenes cargan de verdad */}
+        <div style={{ display: "none" }} aria-hidden="true">
+          {candidatas.map((img) => (
+            <img
+              key={img}
+              src={rutaImagen(img)}
+              alt=""
+              onLoad={() => marcarCargada(img)}
+              onError={() => marcarFallida(img)}
+            />
+          ))}
+        </div>
+
+        {/* Nombre centrado arriba en todo el modal */}
+        <div className="encabezado_detalle">
+          <h2>{producto.Nombre}</h2>
+        </div>
+
+        {/* Columna izquierda imagen */}
         <div className="columna_imagen">
           <div className="carruselProd">
-            <button type="button" onClick={() => cambiarImagen(-1)} disabled={imagenes.length < 2}>
-              ❮
-            </button>
+            {puedeAlternar && (
+              <button
+                type="button"
+                onClick={() => cambiarImagen(-1)}
+                aria-label="Imagen anterior"
+              >
+                ❮
+              </button>
+            )}
 
-            {imagenes.length > 0 ? (
+            {imagenActual ? (
               <img
-                src={rutaImagen(imagenes[imagenActual])}
-                alt={`${producto.Nombre}, imagen ${imagenActual + 1}`}
+                src={rutaImagen(imagenActual)}
+                alt={`${producto.Nombre}, imagen ${indiceSeguro + 1}`}
               />
             ) : (
               <div className="imagen_vacia">Sin imagenes disponibles</div>
             )}
 
-            <button type="button" onClick={() => cambiarImagen(1)} disabled={imagenes.length < 2}>
-              ❯
-            </button>
+            {puedeAlternar && (
+              <button
+                type="button"
+                onClick={() => cambiarImagen(1)}
+                aria-label="Siguiente imagen"
+              >
+                ❯
+              </button>
+            )}
           </div>
 
           <p className="contador_imagen">
-            {imagenes.length ? `Imagen ${imagenActual + 1} de ${imagenes.length}` : "Sin imagenes"}
+            {imagenesFuncionando.length > 0
+              ? `Imagen ${indiceSeguro + 1} de ${imagenesFuncionando.length}`
+              : "Sin imagenes"}
           </p>
         </div>
 
-        {/*informacion, calendario y bototn rentar*/}
+        {/* Columna derecha: datos, calendario y botón */}
         <div className="detalle_informacion">
-          <h2>{producto.Nombre}</h2>
           <h3 className="precio">${producto.Precio}</h3>
-          <p><strong>Medidas:</strong> {producto.Medidas}</p>
-          <p><strong>Categoría:</strong> {producto.categorias}</p>
+          <p>
+            <strong>Medidas:</strong> {producto.Medidas}
+          </p>
+          <p>
+            <strong>Categoría:</strong> {producto.categorias}
+          </p>
 
-            <div className="selector_renta">
-              <h3>Seleccione fecha y hora de renta para Verificar Disponibilidad</h3>
+          <div className="selector_renta">
+            <h3>Seleccione fecha y hora de renta para Verificar Disponibilidad</h3>
 
-              <div
-                className="contenedor_calendario"
-                onClick={(e) => e.stopPropagation()}
-                onKeyDown={(e) => e.stopPropagation()}
-              >
-                <DatePicker
-                  selected={fechaRenta}
-                  onChange={(date: Date | null) => setFechaRenta(date)}
-                  inline
-                  showTimeSelect
-                  timeFormat="HH:mm"
-                  timeIntervals={30}
-                  timeCaption="Hora"
-                  locale="es"
-                  minDate={new Date()}
-                />
-              </div>
-
-              <button
-                type="button"
-                className="btnAgregarCarrito"
-                disabled={!fechaRenta}
-                onClick={agregarCarrito}
-              >
-                Agregar Carrito
-              </button>
+            <div
+              className="contenedor_calendario"
+              onClick={(e) => e.stopPropagation()}
+              onKeyDown={(e) => e.stopPropagation()}
+            >
+              <DatePicker
+                selected={fechaRenta}
+                onChange={(date: Date | null) => setFechaRenta(date)}
+                inline
+                showTimeSelect
+                timeFormat="HH:mm"
+                timeIntervals={30}
+                timeCaption="Hora"
+                locale="es"
+                minDate={new Date()}
+              />
             </div>
+
+            <button
+              type="button"
+              className="btnComprar"
+              disabled={!fechaRenta}
+              onClick={agregarCarrito}
+            >
+              Agregar Carrito
+            </button>
+          </div>
         </div>
       </section>
     </div>
