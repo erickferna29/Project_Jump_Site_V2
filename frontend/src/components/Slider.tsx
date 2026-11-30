@@ -1,7 +1,6 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import "../styles/Style1.css";
 import "../styles/carrusel.css";
-
 
 const imagenes = [
   "/img/Avengers.png",
@@ -11,6 +10,16 @@ const imagenes = [
 
 function Slider() {
   const [actual, setActual] = useState(0);
+
+  useEffect(() => {
+    if (imagenes.length <= 1) return;
+
+    const intervalo = window.setInterval(() => {
+      setActual((prev) => (prev + 1) % imagenes.length);
+    }, 6000); 
+
+    return () => window.clearInterval(intervalo);
+  }, []);
 
   function anterior() {
     setActual((prev) => (prev === 0 ? imagenes.length - 1 : prev - 1));

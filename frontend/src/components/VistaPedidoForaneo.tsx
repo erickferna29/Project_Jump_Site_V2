@@ -1,7 +1,8 @@
 import type { Producto } from "./Interfaces/producto";
 import type { Direccion } from "./Interfaces/direccion";
+import { FaWhatsapp } from "react-icons/fa";
 
-const NUMERO_WHATSAPP = "+526688325731"; 
+const NUMERO_WHATSAPP = "+526688325731";
 
 interface ItemCarrito {
   producto: Producto;
@@ -44,24 +45,53 @@ export default function VistaPedidoForaneo({
   const urlWhatsApp = `https://wa.me/${NUMERO_WHATSAPP}?text=${mensajeWhatsApp}`;
 
   return (
-    <section className="pedido_foraneo">
-      <button type="button" onClick={onVolverCheckout}>
-        ← Cambiar dirección
-      </button>
+    <section className="form_pagina">
+      <div className="form_tarjeta pedido_foraneo">
+        <button type="button" className="form_volver" onClick={onVolverCheckout}>
+          ← Cambiar dirección
+        </button>
 
-      <h2>Pedido foráneo</h2>
+        <h2>Pedido foráneo</h2>
 
-      <p>
-        Para pedidos foráneos contactar con el gestor de pedidos para ver si está
-        dentro del rango.
-      </p>
+        <p>
+          Para pedidos foráneos contactar con el gestor de pedidos para ver si está
+          dentro del rango.
+        </p>
 
-      <a href={urlWhatsApp} target="_blank" rel="noopener noreferrer">
-        Contactar al gestor de pedidos por WhatsApp
-      </a>
+        <div className="pago_datos">
+          <p>
+            <strong>Dirección:</strong> {direccionTexto}
+          </p>
+          {(fecha || hora) && (
+            <p>
+              <strong>Fecha y hora:</strong> {fecha} {hora}
+            </p>
+          )}
+          {carrito.length > 0 && (
+            <p>
+              <strong>Productos:</strong>{" "}
+              {carrito
+                .map((item) => `${item.producto.Nombre} (x${item.cantidad})`)
+                .join(", ")}
+            </p>
+          )}
+        </div>
 
-      <div>
-        <button type="button" onClick={onVolverCatalogo}>
+        <a
+          href={urlWhatsApp}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="btn_whatsapp"
+        >
+          <FaWhatsapp size={20} />
+          Contactar al gestor de pedidos por WhatsApp
+        </a>
+
+        <button
+          type="button"
+          className="btn_secundario pedido_foraneo_volver"
+          onClick={onVolverCatalogo}
+        >
           Volver al catálogo
         </button>
       </div>

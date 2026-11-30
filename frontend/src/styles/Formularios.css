@@ -411,3 +411,31 @@
 .form_check input {
   width: auto;
 }
+
+/* ---------- Pedido foráneo ---------- */
+.pedido_foraneo .btn_whatsapp {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  margin-top: 8px;
+  padding: 12px 18px;
+  border-radius: 12px;
+  background: #25d366;
+  color: #0c0e09;
+  font-size: 15px;
+  font-weight: 700;
+  text-decoration: none;
+  transition: background 0.15s ease;
+}
+
+.pedido_foraneo .btn_whatsapp:hover {
+  background: #1ebe5d;
+}
+
+.pedido_foraneo .pedido_foraneo_volver {
+  width: 100%;
+  margin-top: 12px;
+  padding: 10px 16px;
+}
