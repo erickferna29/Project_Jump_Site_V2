@@ -205,7 +205,7 @@ export default function App() {
   });
 
   return (
-    <>
+    <div className="app_layout">
       <div className="barra_sup">
         <BarraSuperior>
           <div className="menu_lateral">
@@ -538,6 +538,6 @@ export default function App() {
         </div>
         <p>®Todos los Derechos Reservados 2026</p>
       </footer>
-    </>
+    </div>
   );
 }
