@@ -16,9 +16,35 @@ const formVacio = {
   Imagen4: "",
 };
 
+const campos: {
+  clave: keyof typeof formVacio;
+  etiqueta: string;
+  tipo?: string;
+  paso?: string;
+}[] = [
+  { clave: "Nombre", etiqueta: "Nombre" },
+  { clave: "Precio", etiqueta: "Precio", tipo: "number", paso: "0.01" },
+  { clave: "Medidas", etiqueta: "Medidas" },
+  { clave: "Genero", etiqueta: "Género", tipo: "select" },
+  { clave: "categorias", etiqueta: "Categoría" },
+  { clave: "Stock", etiqueta: "Stock", tipo: "number", paso: "1" },
+  { clave: "Imagen1", etiqueta: "Imagen 1 (principal)" },
+  { clave: "Imagen2", etiqueta: "Imagen 2 (opcional)" },
+  { clave: "Imagen3", etiqueta: "Imagen 3 (opcional)" },
+  { clave: "Imagen4", etiqueta: "Imagen 4 (opcional)" },
+];
+
 function normalizarGenero(genero: string) {
   const g = genero.toLowerCase();
   return g === "boy" || g === "girl" ? g : "Mixto";
+}
+
+function rutaImagen(imagen: string): string {
+  if (!imagen) return "";
+  if (imagen.startsWith("http://") || imagen.startsWith("https://") || imagen.startsWith("/")) {
+    return imagen;
+  }
+  return `/img/${imagen}`;
 }
 
 function MostrarProductos({
@@ -135,180 +161,125 @@ function MostrarProductos({
 
   if (editandoId !== null) {
     return (
-      <main>
-        <button onClick={cerrarForm}>← Volver</button>
+      <main className="form_pagina">
+        <div className="form_tarjeta">
+          <button type="button" className="form_volver" onClick={cerrarForm}>
+            ← Volver
+          </button>
 
-        <h1>Modificar producto</h1>
+          <h2>Modificar producto</h2>
 
-        {error && <p>{error}</p>}
+          {error && <p className="form_mensaje">{error}</p>}
 
-        <div>
-          <label>Nombre</label>
-          <br />
-          <input
-            value={form.Nombre}
-            onChange={(e) => setForm({ ...form, Nombre: e.target.value })}
-          />
+          {campos.map(({ clave, etiqueta, tipo, paso }) => (
+            <label key={clave} className="form_campo">
+              {etiqueta}
+              {tipo === "select" ? (
+                <select
+                  value={form[clave]}
+                  onChange={(e) => setForm({ ...form, [clave]: e.target.value })}
+                >
+                  <option value="Mixto">Mixto</option>
+                  <option value="boy">boy</option>
+                  <option value="girl">girl</option>
+                </select>
+              ) : (
+                <input
+                  type={tipo ?? "text"}
+                  step={paso}
+                  min={tipo === "number" ? "0" : undefined}
+                  value={form[clave]}
+                  onChange={(e) => setForm({ ...form, [clave]: e.target.value })}
+                />
+              )}
+            </label>
+          ))}
+
+          <button type="button" className="btnComprar" onClick={guardar}>
+            Guardar
+          </button>
+          <button type="button" className="form_link" onClick={cerrarForm}>
+            Cancelar
+          </button>
         </div>
-
-        <div>
-          <label>Precio</label>
-          <br />
-          <input
-            type="number"
-            step="0.01"
-            min="0"
-            value={form.Precio}
-            onChange={(e) => setForm({ ...form, Precio: e.target.value })}
-          />
-        </div>
-
-        <div>
-          <label>Medidas</label>
-          <br />
-          <input
-            value={form.Medidas}
-            onChange={(e) => setForm({ ...form, Medidas: e.target.value })}
-          />
-        </div>
-
-        <div>
-          <label>Género</label>
-          <br />
-          <select
-            value={form.Genero}
-            onChange={(e) => setForm({ ...form, Genero: e.target.value })}
-          >
-            <option value="Mixto">Mixto</option>
-            <option value="boy">boy</option>
-            <option value="girl">girl</option>
-          </select>
-        </div>
-
-        <div>
-          <label>Categoría</label>
-          <br />
-          <input
-            value={form.categorias}
-            onChange={(e) => setForm({ ...form, categorias: e.target.value })}
-          />
-        </div>
-
-        <div>
-          <label>Stock</label>
-          <br />
-          <input
-            type="number"
-            min="0"
-            value={form.Stock}
-            onChange={(e) => setForm({ ...form, Stock: e.target.value })}
-          />
-        </div>
-
-        <div>
-          <label>Imagen 1 (principal)</label>
-          <br />
-          <input
-            placeholder="/img/nombre.png"
-            value={form.Imagen1}
-            onChange={(e) => setForm({ ...form, Imagen1: e.target.value })}
-          />
-        </div>
-
-        <div>
-          <label>Imagen 2 (opcional)</label>
-          <br />
-          <input
-            placeholder="/img/nombre2.png"
-            value={form.Imagen2}
-            onChange={(e) => setForm({ ...form, Imagen2: e.target.value })}
-          />
-        </div>
-
-        <div>
-          <label>Imagen 3 (opcional)</label>
-          <br />
-          <input
-            placeholder="/img/nombre3.png"
-            value={form.Imagen3}
-            onChange={(e) => setForm({ ...form, Imagen3: e.target.value })}
-          />
-        </div>
-
-        <div>
-          <label>Imagen 4 (opcional)</label>
-          <br />
-          <input
-            placeholder="/img/nombre4.png"
-            value={form.Imagen4}
-            onChange={(e) => setForm({ ...form, Imagen4: e.target.value })}
-          />
-        </div>
-
-        <button onClick={cerrarForm}>Cancelar</button>
-        <button onClick={guardar}>Guardar</button>
       </main>
     );
   }
 
   return (
-    <main>
-      <button onClick={onVolver}>← Volver</button>
+    <main className="cuenta_pagina">
+      <button type="button" className="form_volver" onClick={onVolver}>
+        ← Volver
+      </button>
 
       <h1>Productos</h1>
 
-      {error && <p>{error}</p>}
+      {error && <p className="form_mensaje">{error}</p>}
       {cargando && <p>Cargando...</p>}
       {!cargando && !error && productos.length === 0 && <p>No hay productos cargados.</p>}
 
       {productos.length > 0 && (
-        <table>
-          <thead>
-            <tr>
-              <th>ID</th>
-              <th>Nombre</th>
-              <th>Precio</th>
-              <th>Medidas</th>
-              <th>Género</th>
-              <th>Categoría</th>
-              <th>Stock</th>
-              <th>Estado</th>
-              <th>Acciones</th>
-            </tr>
-          </thead>
-          <tbody>
-            {productos.map((p) => (
-              <tr key={p.ID}>
-                <td>{p.ID}</td>
-                <td>{p.Nombre}</td>
-                <td>${p.Precio}</td>
-                <td>{p.Medidas}</td>
-                <td>{p.Genero}</td>
-                <td>{p.categorias}</td>
-                <td>{p.Stock}</td>
-                <td>{p.Activo === false ? "Inactivo" : "Activo"}</td>
-                <td>
-                  {confirmandoId === p.ID ? (
-                    <>
-                      <span>
-                        ¿{p.Activo === false ? "Activar" : "Desactivar"} este producto?{" "}
-                      </span>
-                      <button onClick={() => cambiarEstado(p)}>Sí</button>
-                      <button onClick={() => setConfirmandoId(null)}>No</button>
-                    </>
-                  ) : (
-                    <>
-                      <button onClick={() => abrirEditar(p)}>Modificar</button>
-                      <button onClick={() => setConfirmandoId(p.ID)}>
-                        {p.Activo === false ? "Activar" : "Desactivar"}
-                      </button>
-                    </>
-                  )}
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+        <div className="lista_filas">
+          {productos.map((p) => (
+            <div
+              key={p.ID}
+              className={`fila_producto${p.Activo === false ? " inactivo" : ""}`}
+            >
+              <img src={rutaImagen(p.Imagen1)} alt={p.Nombre} />
+
+              <div className="fila_info">
+                <strong>{p.Nombre}</strong>
+                <span>
+                  {p.categorias} · {p.Genero} · {p.Medidas}
+                </span>
+                <span>
+                  ${p.Precio} · Stock: {p.Stock ?? "—"}
+                </span>
+              </div>
+
+              {p.Activo === false && <span className="etiqueta_estado">Inactivo</span>}
+
+              <div className="cuenta_acciones">
+                {confirmandoId === p.ID ? (
+                  <>
+                    <span>¿{p.Activo === false ? "Activar" : "Desactivar"} este producto?</span>
+                    <button
+                      type="button"
+                      className="btn_secundario"
+                      onClick={() => cambiarEstado(p)}
+                    >
+                      Sí
+                    </button>
+                    <button
+                      type="button"
+                      className="btn_secundario"
+                      onClick={() => setConfirmandoId(null)}
+                    >
+                      No
+                    </button>
+                  </>
+                ) : (
+                  <>
+                    <button
+                      type="button"
+                      className="btn_secundario"
+                      onClick={() => setConfirmandoId(p.ID)}
+                    >
+                      {p.Activo === false ? "Activar" : "Desactivar"}
+                    </button>
+                    <button
+                      type="button"
+                      className="btn_secundario"
+                      onClick={() => abrirEditar(p)}
+                    >
+                      Modificar
+                    </button>
+                  </>
+                )}
+              </div>
+            </div>
+          ))}
+        </div>
       )}
     </main>
   );

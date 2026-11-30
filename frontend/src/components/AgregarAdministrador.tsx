@@ -47,63 +47,63 @@ function AgregarAdministrador({ onVolver }: { onVolver: () => void }) {
     }
   }
 
-  return (
-    <main>
-      <button onClick={onVolver}>← Volver</button>
+    return (
+    <main className="form_pagina">
+      <form className="form_tarjeta" onSubmit={guardar}>
+        <button type="button" className="form_volver" onClick={onVolver}>
+          ← Volver
+        </button>
 
-      <h1>Agregar administrador</h1>
+        <h2>Agregar administrador</h2>
 
-      <form onSubmit={guardar}>
-        <div>
-          <label>Correo</label>
-          <br />
+        <label className="form_campo">
+          Correo
           <input
             type="email"
             value={correo}
             onChange={(e) => setCorreo(e.target.value)}
             required
           />
-        </div>
+        </label>
 
-        <div>
-          <label>Nombre completo</label>
-          <br />
+        <label className="form_campo">
+          Nombre completo
           <input
             value={nombreCompleto}
             onChange={(e) => setNombreCompleto(e.target.value)}
             required
           />
-        </div>
+        </label>
 
-        <div>
-          <label>Contraseña</label>
-          <br />
+        <label className="form_campo">
+          Contraseña
           <input
             type="password"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
             required
           />
-        </div>
+        </label>
 
-        {password && <p>Seguridad: {nivelPassword(password)}</p>}
+        {password && <p className="form_nivel">Seguridad: {nivelPassword(password)}</p>}
 
-        <div>
-          <label>Repetir contraseña</label>
-          <br />
+        <label className="form_campo">
+          Repetir contraseña
           <input
             type="password"
             value={repetir}
             onChange={(e) => setRepetir(e.target.value)}
             required
           />
-        </div>
+        </label>
 
-        <button type="submit">Agregar administrador</button>
+        {mensaje && <p className="form_mensaje">{mensaje}</p>}
+        {error && <p className="form_mensaje">{error}</p>}
+
+        <button type="submit" className="btnComprar">
+          Agregar administrador
+        </button>
       </form>
-
-      {mensaje && <p>{mensaje}</p>}
-      {error && <p>{error}</p>}
     </main>
   );
 }

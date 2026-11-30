@@ -72,33 +72,31 @@ function AgregarProducto({ onProductoAgregado, onVolver }: AgregarProductoProps)
     }
   };
 
-  return (
-    <div>
-      {onVolver && (
-        <button type="button" onClick={onVolver}>
-          ← Volver
-        </button>
-      )}
+   return (
+    <main className="form_pagina">
+      <form className="form_tarjeta" onSubmit={handleSubmit}>
+        {onVolver && (
+          <button type="button" className="form_volver" onClick={onVolver}>
+            ← Volver
+          </button>
+        )}
 
-      <h2>Agregar producto</h2>
+        <h2>Agregar producto</h2>
 
-      <form onSubmit={handleSubmit}>
-        <div>
-          <label htmlFor="prod-nombre">Nombre</label>
+        <label className="form_campo">
+          Nombre
           <input
-            id="prod-nombre"
             type="text"
             placeholder="Ej. Brincolin Spider-Man"
             value={nombre}
             onChange={(e) => setNombre(e.target.value)}
             required
           />
-        </div>
+        </label>
 
-        <div>
-          <label htmlFor="prod-precio">Precio</label>
+        <label className="form_campo">
+          Precio
           <input
-            id="prod-precio"
             type="number"
             step="0.01"
             min="0"
@@ -107,99 +105,88 @@ function AgregarProducto({ onProductoAgregado, onVolver }: AgregarProductoProps)
             onChange={(e) => setPrecio(e.target.value)}
             required
           />
-        </div>
+        </label>
 
-        <div>
-          <label htmlFor="prod-medidas">Medidas</label>
+        <label className="form_campo">
+          Medidas
           <input
-            id="prod-medidas"
             type="text"
             placeholder="Ej. 5 x 4 m"
             value={medidas}
             onChange={(e) => setMedidas(e.target.value)}
             required
           />
-        </div>
+        </label>
 
-        <div>
-          <label htmlFor="prod-genero">Género</label>
-          <select
-            id="prod-genero"
-            value={genero}
-            onChange={(e) => setGenero(e.target.value)}
-            required
-          >
+        <label className="form_campo">
+          Género
+          <select value={genero} onChange={(e) => setGenero(e.target.value)} required>
             <option value="Mixto">Mixto</option>
             <option value="boy">boy</option>
             <option value="girl">girl</option>
           </select>
-        </div>
+        </label>
 
-        <div>
-          <label htmlFor="prod-categoria">Categoría</label>
+        <label className="form_campo">
+          Categoría
           <input
-            id="prod-categoria"
             type="text"
             placeholder="Ej. Brincolin"
             value={categorias}
             onChange={(e) => setCategorias(e.target.value)}
             required
           />
-        </div>
+        </label>
 
-        <div>
-          <label htmlFor="prod-img1">Imagen 1 (principal)</label>
+        <label className="form_campo">
+          Imagen 1 (principal)
           <input
-            id="prod-img1"
             type="text"
             placeholder="/img/nombre.png"
             value={imagen1}
             onChange={(e) => setImagen1(e.target.value)}
             required
           />
-        </div>
+        </label>
 
-        <div>
-          <label htmlFor="prod-img2">Imagen 2 (opcional)</label>
+        <label className="form_campo">
+          Imagen 2 (opcional)
           <input
-            id="prod-img2"
             type="text"
             placeholder="/img/nombre2.png"
             value={imagen2}
             onChange={(e) => setImagen2(e.target.value)}
           />
-        </div>
+        </label>
 
-        <div>
-          <label htmlFor="prod-img3">Imagen 3 (opcional)</label>
+        <label className="form_campo">
+          Imagen 3 (opcional)
           <input
-            id="prod-img3"
             type="text"
             placeholder="/img/nombre3.png"
             value={imagen3}
             onChange={(e) => setImagen3(e.target.value)}
           />
-        </div>
+        </label>
 
-        <div>
-          <label htmlFor="prod-img4">Imagen 4 (opcional)</label>
+        <label className="form_campo">
+          Imagen 4 (opcional)
           <input
-            id="prod-img4"
             type="text"
             placeholder="/img/nombre4.png"
             value={imagen4}
             onChange={(e) => setImagen4(e.target.value)}
           />
-        </div>
+        </label>
 
-        <button type="submit" disabled={enviando}>
+        {mensaje && <p className="form_mensaje">{mensaje}</p>}
+        {error && <p className="form_mensaje">{error}</p>}
+
+        <button type="submit" className="btnComprar" disabled={enviando}>
           {enviando ? "Guardando..." : "Guardar producto"}
         </button>
       </form>
-
-      {mensaje && <p>{mensaje}</p>}
-      {error && <p>{error}</p>}
-    </div>
+    </main>
   );
 }
 

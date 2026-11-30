@@ -1,6 +1,9 @@
 import { useState } from "react";
+import { GrUserAdmin } from "react-icons/gr";
+import { FaUserPlus } from "react-icons/fa6";
 import VerAdministradores from "./VerAdministradores";
 import AgregarAdministrador from "./AgregarAdministrador";
+import PanelBotones from "./PanelBotones";
 
 function GestionAdministradores({ onVolver }: { onVolver: () => void }) {
   const [seccion, setSeccion] = useState<"menu" | "ver" | "agregar">("menu");
@@ -14,13 +17,19 @@ function GestionAdministradores({ onVolver }: { onVolver: () => void }) {
   }
 
   return (
-    <main>
-      <button onClick={onVolver}>← Volver</button>
+    <main className="cuenta_pagina">
+      <button type="button" className="form_volver" onClick={onVolver}>
+        ← Volver
+      </button>
 
       <h1>Administradores</h1>
 
-      <button onClick={() => setSeccion("ver")}>Ver administradores</button>
-      <button onClick={() => setSeccion("agregar")}>Agregar administradores</button>
+      <PanelBotones
+        opciones={[
+          { texto: "Ver administradores", icono: <GrUserAdmin size={48} />, accion: () => setSeccion("ver") },
+          { texto: "Agregar administradores", icono: <FaUserPlus size={48} />, accion: () => setSeccion("agregar") },
+        ]}
+      />
     </main>
   );
 }
