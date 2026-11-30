@@ -1,4 +1,6 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
+
+const API = "http://localhost:4000/api";
 
 interface OrdenAdmin {
   Num_Pedido: number;
@@ -7,9 +9,14 @@ interface OrdenAdmin {
   Direccion_Envio: string;
   Envio: string | number;
   Total: string | number;
-  Activo: boolean;
+  ID_Cliente?: number | null;
+  id_admin?: number | null;
   Cliente: string | null;
   Num_cel: string | null;
+  estado_pago?: string | null;
+  comprobante_url?: string | null;
+  metodo_pago?: string | null;
+  fecha_pago?: string | null;
 }
 
 function MostrarOrdenes({ onVolver }: { onVolver: () => void }) {
@@ -17,19 +24,17 @@ function MostrarOrdenes({ onVolver }: { onVolver: () => void }) {
   const [filtro, setFiltro] = useState("todas");
   const [cargando, setCargando] = useState(true);
   const [error, setError] = useState("");
+  const [actualizandoId, setActualizandoId] = useState<number | null>(null);
 
-  useEffect(() => {
-    const controlador = new AbortController();
-
-    async function cargarOrdenes() {
+  const cargarOrdenes = useCallback(
+    async (signal?: AbortSignal) => {
       try {
         setCargando(true);
         setError("");
 
-        const respuesta = await fetch(
-          `http://localhost:4000/api/pedidos?estado=${filtro}`,
-          { signal: controlador.signal }
-        );
+        const respuesta = await fetch(`${API}/pedidos?estado=${filtro}`, {
+          signal,
+        });
 
         if (!respuesta.ok) {
           throw new Error(`La API respondió con estado ${respuesta.status}`);
@@ -42,17 +47,58 @@ function MostrarOrdenes({ onVolver }: { onVolver: () => void }) {
           setError(err.message);
         }
       } finally {
-        if (!controlador.signal.aborted) setCargando(false);
+        if (!signal?.aborted) setCargando(false);
       }
-    }
+    },
+    [filtro]
+  );
 
-    cargarOrdenes();
+  useEffect(() => {
+    const controlador = new AbortController();
+    cargarOrdenes(controlador.signal);
     return () => controlador.abort();
-  }, [filtro]);
+  }, [cargarOrdenes]);
+
+  async function cambiarEstadoPago(
+    numPedido: number,
+    nuevoEstado: "pagado" | "rechazado"
+  ) {
+    try {
+      setActualizandoId(numPedido);
+      setError("");
+
+      const usuarioGuardado = localStorage.getItem("usuario");
+      const admin = usuarioGuardado ? JSON.parse(usuarioGuardado) : null;
+
+      const res = await fetch(`${API}/pedidos/${numPedido}/estado-pago`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          estado_pago: nuevoEstado,
+          id_admin: admin?.ID ?? null,
+        }),
+      });
+
+      if (!res.ok) {
+        const datos = await res.json().catch(() => ({}));
+        throw new Error(datos.error || `Error ${res.status} al actualizar pago`);
+      }
+
+      await cargarOrdenes();
+    } catch (err) {
+      setError(
+        err instanceof Error ? err.message : "No se pudo actualizar el estado de pago"
+      );
+    } finally {
+      setActualizandoId(null);
+    }
+  }
 
   return (
     <main>
-      <button onClick={onVolver}>← Volver</button>
+      <button type="button" onClick={onVolver}>
+        ← Volver
+      </button>
 
       <h1>Ordenes</h1>
 
@@ -63,25 +109,75 @@ function MostrarOrdenes({ onVolver }: { onVolver: () => void }) {
         onChange={(e) => setFiltro(e.target.value)}
       >
         <option value="todas">Todas</option>
-        <option value="activas">Activas</option>
-        <option value="inactivas">Inactivas</option>
+        <option value="pendientes">Pendientes de pago</option>
+        <option value="en_revision">En revisión</option>
+        <option value="pagados">Pagadas</option>
+        <option value="rechazados">Rechazadas</option>
       </select>
 
-      {error && <p>No se pudieron cargar las ordenes: {error}</p>}
+      {error && <p>No se pudieron cargar o actualizar las ordenes: {error}</p>}
       {cargando && <p>Cargando...</p>}
       {!cargando && !error && ordenes.length === 0 && <p>No hay ordenes.</p>}
 
-      {ordenes.map((o) => (
-        <div key={o.Num_Pedido}>
-          <h3>Orden #{o.Num_Pedido}</h3>
-          <p>Estado: {o.Activo ? "Activa" : "Inactiva"}</p>
-          <p>Cliente: {o.Cliente ?? "Sin cliente"} {o.Num_cel && `(${o.Num_cel})`}</p>
-          <p>Fecha: {o.Fecha} {o.hora}</p>
-          <p>Dirección de envío: {o.Direccion_Envio}</p>
-          <p>Envío: ${o.Envio}</p>
-          <p>Total: ${o.Total}</p>
-        </div>
-      ))}
+      {ordenes.map((o) => {
+        const estadoPago = o.estado_pago ?? "pendiente";
+        const envioNum = Number(o.Envio) || 0;
+        const ocupada = actualizandoId === o.Num_Pedido;
+
+        return (
+          <div key={o.Num_Pedido} className="tarjeta_orden_admin">
+            <h3>Orden #{o.Num_Pedido}</h3>
+            <p>
+              Estado de pago: <strong>{estadoPago}</strong>
+            </p>
+            {o.metodo_pago && <p>Método de pago: {o.metodo_pago}</p>}
+            {o.fecha_pago && <p>Fecha de pago: {o.fecha_pago}</p>}
+            <p>
+              Cliente: {o.Cliente ?? "Sin cliente"} {o.Num_cel && `(${o.Num_cel})`}
+            </p>
+            <p>
+              Fecha: {o.Fecha} {o.hora}
+            </p>
+            <p>Dirección de envío: {o.Direccion_Envio}</p>
+            <p>Envío: {envioNum === 0 ? "Gratis" : `$${envioNum.toFixed(2)}`}</p>
+            <p>Total: ${Number(o.Total).toFixed(2)}</p>
+
+            {o.comprobante_url && (
+              <div className="comprobante_admin">
+                <p>Comprobante:</p>
+                {o.comprobante_url.startsWith("data:image") ||
+                o.comprobante_url.startsWith("http") ? (
+                  <img
+                    src={o.comprobante_url}
+                    alt={`Comprobante de la orden #${o.Num_Pedido}`}
+                    style={{ maxWidth: "240px", display: "block", marginBottom: "8px" }}
+                  />
+                ) : (
+                  <p>Comprobante adjunto registrado</p>
+                )}
+              </div>
+            )}
+
+            <div className="acciones_pago">
+              <button
+                type="button"
+                disabled={ocupada || estadoPago === "pagado"}
+                onClick={() => cambiarEstadoPago(o.Num_Pedido, "pagado")}
+              >
+                {ocupada ? "Guardando..." : "Aprobar pago"}
+              </button>
+
+              <button
+                type="button"
+                disabled={ocupada || estadoPago === "rechazado"}
+                onClick={() => cambiarEstadoPago(o.Num_Pedido, "rechazado")}
+              >
+                {ocupada ? "Guardando..." : "Rechazar pago"}
+              </button>
+            </div>
+          </div>
+        );
+      })}
     </main>
   );
 }

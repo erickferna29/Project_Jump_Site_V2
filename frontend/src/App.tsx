@@ -9,6 +9,7 @@ import type { Direccion } from "./components/Interfaces/direccion";
 import VistaPerfil from "./components/VistaPerfil";
 import VistaDirecciones from "./components/VistaDirecciones";
 import VistaPedidos from "./components/VistaPedidos";
+import VistaPagoPedido from "./components/VistaPagoPedido";
 import IconoUsuario from "./components/IconoUsuario";
 import CrearCuenta from "./components/CrearCuenta";
 import IniciarSesion from "./components/IniciarSesion";
@@ -23,11 +24,9 @@ import GestionAdministradores from "./components/GestionAdministradores";
 import PanelAdmin from "./components/PanelAdmin";
 import VistaOrdenesAdmin from "./components/VistaOrdenesAdmin";
 import VistaProductosAdmin from "./components/VistaProductosAdmin";
-//import AgregarProducto from "./components/AgregarProducto";
 import VistaPedidoForaneo from "./components/VistaPedidoForaneo";
 import RecuperarPassword from "./components/RecuperarPassword";
 import RestablecerPassword from "./components/RestablecerPassword";
-
 
 export default function App() {
   const [productos, setProductos] = useState<Producto[]>([]);
@@ -35,18 +34,21 @@ export default function App() {
   const [irARenta, setIrARenta] = useState(false);
   const [cargando, setCargando] = useState(true);
   const [error, setError] = useState("");
-  const [carrito, setCarrito] = useState<{ producto: Producto; fechaRenta: Date; cantidad: number }[]>([]);
+  const [carrito, setCarrito] = useState<
+    { producto: Producto; fechaRenta: Date; cantidad: number }[]
+  >([]);
   const [mostrarCarrito, setMostrarCarrito] = useState(false);
   const [tokenRecuperacion] = useState(
     () => new URLSearchParams(window.location.search).get("token") ?? ""
   );
-   const [vista, setVista] = useState<
+  const [vista, setVista] = useState<
     | "catalogo"
     | "crearCuenta"
     | "iniciarSesion"
     | "perfil"
     | "direcciones"
     | "pedidos"
+    | "pagoPedido"
     | "categoria"
     | "ofertas"
     | "checkout"
@@ -58,13 +60,19 @@ export default function App() {
     | "recuperar"
     | "restablecer"
   >(tokenRecuperacion ? "restablecer" : "catalogo");
-  const [sesionIniciada, setSesionIniciada] = useState(Boolean(localStorage.getItem("usuario")));
+  const [sesionIniciada, setSesionIniciada] = useState(
+    Boolean(localStorage.getItem("usuario"))
+  );
   const [irACheckout, setIrACheckout] = useState(false);
   const [rol, setRol] = useState<string | null>(localStorage.getItem("rol"));
   const [orden, setOrden] = useState("nombre_asc");
   const [anuncio, setAnuncio] = useState("");
   const [busqueda, setBusqueda] = useState("");
   const [recargaProductos, setRecargaProductos] = useState(0);
+  const [pedidoCreado, setPedidoCreado] = useState<{
+    Num_Pedido: number;
+    Total: number;
+  } | null>(null);
   const [datosForaneo, setDatosForaneo] = useState<{
     direccion: Direccion;
     fecha: string;
@@ -323,46 +331,59 @@ export default function App() {
             clienteId={Number(usuario.ID)}
             onVolver={() => setVista("catalogo")}
             onCerrarSesion={cerrarSesion}
+            onIrAPagarPedido={(pedido) => {
+              setPedidoCreado(pedido);
+              setVista("pagoPedido");
+            }}
           />
         )}
 
-      {vista === "iniciarSesion" && (
-        <IniciarSesion
-          onVolver={() => {
-            setIrACheckout(false);
-            setVista("catalogo");
-          }}
-          onOlvide={() => setVista("recuperar")}
-          onExito={() => {
-            setSesionIniciada(true);
-            setRol(localStorage.getItem("rol"));
-            if (irACheckout) {
+        {vista === "pagoPedido" && pedidoCreado && (
+          <VistaPagoPedido
+            numPedido={pedidoCreado.Num_Pedido}
+            total={pedidoCreado.Total}
+            onVolverPedidos={() => setVista("pedidos")}
+            onPagoEnviado={() => setVista("pedidos")}
+          />
+        )}
+
+        {vista === "iniciarSesion" && (
+          <IniciarSesion
+            onVolver={() => {
               setIrACheckout(false);
-              setVista("checkout");
-            } else {
               setVista("catalogo");
-            }
-          }}
-        />
-      )}
+            }}
+            onOlvide={() => setVista("recuperar")}
+            onExito={() => {
+              setSesionIniciada(true);
+              setRol(localStorage.getItem("rol"));
+              if (irACheckout) {
+                setIrACheckout(false);
+                setVista("checkout");
+              } else {
+                setVista("catalogo");
+              }
+            }}
+          />
+        )}
 
-      {vista === "recuperar" && (
-        <RecuperarPassword onVolver={() => setVista("iniciarSesion")} />
-      )}
+        {vista === "recuperar" && (
+          <RecuperarPassword onVolver={() => setVista("iniciarSesion")} />
+        )}
 
-      {vista === "restablecer" && tokenRecuperacion && (
-        <RestablecerPassword
-          token={tokenRecuperacion}
-          onVolver={() => {
-            limpiarUrl();
-            setVista("catalogo");
-          }}
-          onIrAIniciarSesion={() => {
-            limpiarUrl();
-            setVista("iniciarSesion");
-          }}
-        />
-      )}
+        {vista === "restablecer" && tokenRecuperacion && (
+          <RestablecerPassword
+            token={tokenRecuperacion}
+            onVolver={() => {
+              limpiarUrl();
+              setVista("catalogo");
+            }}
+            onIrAIniciarSesion={() => {
+              limpiarUrl();
+              setVista("iniciarSesion");
+            }}
+          />
+        )}
 
         {vista === "categoria" && (
           <VistaCategoria
@@ -403,7 +424,6 @@ export default function App() {
             onCambio={() => setRecargaProductos((prev) => prev + 1)}
           />
         )}
-
 
         {vista === "checkout" && usuario && (
           <Checkout
