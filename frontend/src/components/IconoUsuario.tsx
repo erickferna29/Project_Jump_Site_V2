@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { UserRound } from "lucide-react";
 
 function IconoUsuario({
   sesionIniciada,
@@ -25,18 +26,30 @@ function IconoUsuario({
   const usuarioGuardado = sesionIniciada ? localStorage.getItem("usuario") : null;
   const usuario = usuarioGuardado ? JSON.parse(usuarioGuardado) : null;
 
-const nombreUsuario =
+  const nombreUsuario =
     usuario?.Nombre || usuario?.nombre_completo || usuario?.nombre || "Usuario";
+
   return (
     <div>
-      <button type="button" onClick={() => setAbierto((prev) => !prev)}>
-        {sesionIniciada
-          ? `${nombreUsuario}${rol === "admin" ? " (Admin)" : ""}`
-          : "Usuario"}
+      <button
+        type="button"
+        className="btn_icono"
+        aria-label={sesionIniciada ? `Cuenta de ${nombreUsuario}` : "Cuenta"}
+        title={sesionIniciada ? nombreUsuario : "Cuenta"}
+        onClick={() => setAbierto((prev) => !prev)}
+      >
+        <UserRound size={26} strokeWidth={1.75} />
       </button>
 
       {abierto && (
-        <div>
+        <div className="menu_usuario">
+          {sesionIniciada && (
+            <p className="menu_usuario_nombre">
+              {nombreUsuario}
+              {rol === "admin" ? " (Admin)" : ""}
+            </p>
+          )}
+
           {!sesionIniciada ? (
             <>
               <button
