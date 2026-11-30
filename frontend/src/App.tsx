@@ -6,6 +6,7 @@ import "./styles/Footer.css";
 import "./styles/Formularios.css";
 import { TarjetaProducto } from "./components/TarjetaProducto";
 import { DetalleProducto } from "./components/DetalleProducto";
+import { PanelCarrito } from "./components/PanelCarrito";
 import type { Producto } from "./components/Interfaces/producto";
 import type { Direccion } from "./components/Interfaces/direccion";
 import VistaPerfil from "./components/VistaPerfil";
@@ -265,78 +266,24 @@ export default function App() {
                 <span className="carrito_contador">{cantidadCarrito}</span>
               )}
             </button>
-            {mostrarCarrito && (
-              <div className="carrito_panel">
-                {carrito.length === 0 ? (
-                  <p>Carrito vacío</p>
-                ) : (
-                  <>
-                    <ul>
-                      {carrito.map((item) => (
-                        <li key={`${item.producto.ID}-${item.fechaRenta.getTime()}`}>
-                          {item.producto.Nombre} - {item.fechaRenta.toLocaleString("es-MX")} - $
-                          {Number(item.producto.Precio) * item.cantidad}{" "}
-                          {item.producto.categorias?.trim().toLowerCase() === "mobiliario" && (
-                            <>
-                              <button
-                                type="button"
-                                disabled={item.cantidad <= 1}
-                                onClick={() =>
-                                  cambiarCantidad(item.producto.ID, item.fechaRenta.getTime(), -1)
-                                }
-                              >
-                                -
-                              </button>
-                              <span> {item.cantidad} </span>
-                              <button
-                                type="button"
-                                disabled={item.cantidad >= Number(item.producto.Stock)}
-                                onClick={() =>
-                                  cambiarCantidad(item.producto.ID, item.fechaRenta.getTime(), 1)
-                                }
-                              >
-                                +
-                              </button>
-                            </>
-                          )}{" "}
-                          <button
-                            type="button"
-                            onClick={() =>
-                              quitarDelCarrito(item.producto.ID, item.fechaRenta.getTime())
-                            }
-                          >
-                            X
-                          </button>
-                        </li>
-                      ))}
-                    </ul>
-                    <p>
-                      Total: $
-                      {carrito.reduce(
-                        (acc, item) => acc + Number(item.producto.Precio) * item.cantidad,
-                        0
-                      )}
-                    </p>
-
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setMostrarCarrito(false);
-                        if (!sesionIniciada || !usuario) {
-                          setIrACheckout(true);
-                          setVista("iniciarSesion");
-                        } else {
-                          setVista("checkout");
-                        }
-                      }}
-                    >
-                      Confirmar renta
-                    </button>
-                  </>
-                )}
-              </div>
-            )}
-          </div>
+              {mostrarCarrito && (
+                <PanelCarrito
+                  items={carrito}
+                  abierto={mostrarCarrito}
+                  onEliminarItem={quitarDelCarrito}
+                  onCambiarCantidad={cambiarCantidad}
+                  onConfirmarRenta={() => {
+                    setMostrarCarrito(false);
+                    if (!sesionIniciada || !usuario) {
+                      setIrACheckout(true);
+                      setVista("iniciarSesion");
+                    } else {
+                      setVista("checkout");
+                    }
+                  }}
+                />
+              )}         
+            </div>
         </BarraSuperior>
       </div>
 
