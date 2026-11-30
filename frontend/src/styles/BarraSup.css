@@ -216,3 +216,15 @@
 .menu_panel nav button:hover {
   background: rgba(255, 255, 255, 0.12);
 }
+
+.logo_titulo {
+  background: transparent;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  color: inherit;
+}
+
+.logo_titulo h2 {
+  margin: 0;
+}
