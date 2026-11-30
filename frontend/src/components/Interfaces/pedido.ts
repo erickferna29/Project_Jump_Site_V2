@@ -5,4 +5,7 @@ export interface Pedido {
   Direccion_Envio: string;
   Envio: string | number;
   Total: string | number;
+  estado_pago?: string | null;
+  metodo_pago?: string | null;
+  comprobante_url?: string | null;
 }
