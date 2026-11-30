@@ -12,10 +12,8 @@ function nivelPassword(password: string): string {
 
 function VistaPerfil({
   usuario,
-  onVolver,
 }: {
   usuario: { ID: number; Nombre: string; Num_cel: string; Correo: string };
-  onVolver: () => void;
 }) {
   const [cambiando, setCambiando] = useState(false);
   const [nueva, setNueva] = useState("");
@@ -65,49 +63,58 @@ function VistaPerfil({
     }
   }
 
-  return (
-    <main>
-      <button onClick={onVolver}>← Volver</button>
+    return (
+    <main className="form_pagina">
+      <div className="form_tarjeta">
 
-      <h1>Tu perfil</h1>
-      <p>Nombre: {usuario.Nombre}</p>
-      <p>Teléfono: {usuario.Num_cel}</p>
-      <p>Correo: {usuario.Correo}</p>
+        <h2>Tu perfil</h2>
+        <p><strong>Nombre:</strong> {usuario.Nombre}</p>
+        <p><strong>Teléfono:</strong> {usuario.Num_cel}</p>
+        <p><strong>Correo:</strong> {usuario.Correo}</p>
 
-      {mensaje && <p>{mensaje}</p>}
+        {mensaje && <p className="form_mensaje">{mensaje}</p>}
 
-      {!cambiando ? (
-        <button onClick={() => setCambiando(true)}>Cambiar contraseña</button>
-      ) : (
-        <section>
-          <h2>Cambiar contraseña</h2>
+        {!cambiando ? (
+          <button
+            type="button"
+            className="btnComprar"
+            onClick={() => setCambiando(true)}
+          >
+            Cambiar contraseña
+          </button>
+        ) : (
+          <section>
+            <h3>Cambiar contraseña</h3>
 
-          <div>
-            <label>Nueva contraseña</label>
-            <br />
-            <input
-              type="password"
-              value={nueva}
-              onChange={(e) => setNueva(e.target.value)}
-            />
-          </div>
+            <label className="form_campo">
+              Nueva contraseña
+              <input
+                type="password"
+                value={nueva}
+                onChange={(e) => setNueva(e.target.value)}
+              />
+            </label>
 
-          {nueva && <p>Seguridad: {nivelPassword(nueva)}</p>}
+            {nueva && <p className="form_nivel">Seguridad: {nivelPassword(nueva)}</p>}
 
-          <div>
-            <label>Repetir contraseña</label>
-            <br />
-            <input
-              type="password"
-              value={repetir}
-              onChange={(e) => setRepetir(e.target.value)}
-            />
-          </div>
+            <label className="form_campo">
+              Repetir contraseña
+              <input
+                type="password"
+                value={repetir}
+                onChange={(e) => setRepetir(e.target.value)}
+              />
+            </label>
 
-          <button onClick={cancelar}>Cancelar</button>
-          <button onClick={guardar}>Guardar</button>
-        </section>
-      )}
+            <button type="button" className="btnComprar" onClick={guardar}>
+              Guardar
+            </button>
+            <button type="button" className="form_link" onClick={cancelar}>
+              Cancelar
+            </button>
+          </section>
+        )}
+      </div>
     </main>
   );
 }

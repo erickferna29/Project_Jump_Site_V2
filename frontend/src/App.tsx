@@ -3,6 +3,7 @@ import Anuncio from "./components/Anuncio";
 import "./styles/Style1.css";
 import "./styles/BarraSup.css";
 import "./styles/Footer.css";
+import "./styles/Formularios.css";
 import { TarjetaProducto } from "./components/TarjetaProducto";
 import { DetalleProducto } from "./components/DetalleProducto";
 import type { Producto } from "./components/Interfaces/producto";
@@ -336,21 +337,14 @@ export default function App() {
       </div>
 
       <main className="catalogo">
-        {vista === "crearCuenta" && (
-          <CrearCuenta onVolver={() => setVista("catalogo")} />
-        )}
+        {vista === "crearCuenta" && <CrearCuenta />}
 
-        {vista === "perfil" && usuario && (
-          <VistaPerfil usuario={usuario} onVolver={() => setVista("catalogo")} />
-        )}
+        {vista === "perfil" && usuario && <VistaPerfil usuario={usuario} />}
 
         {vista === "direcciones" && usuario && (
-          <VistaDirecciones
-            clienteId={Number(usuario.ID)}
-            onVolver={() => setVista("catalogo")}
-          />
+          <VistaDirecciones clienteId={Number(usuario.ID)} />
         )}
-
+        
         {vista === "pedidos" && usuario && (
           <VistaPedidos
             clienteId={Number(usuario.ID)}
@@ -374,10 +368,6 @@ export default function App() {
 
         {vista === "iniciarSesion" && (
           <IniciarSesion
-            onVolver={() => {
-              setIrACheckout(false);
-              setVista("catalogo");
-            }}
             onOlvide={() => setVista("recuperar")}
             onExito={() => {
               setSesionIniciada(true);
@@ -414,7 +404,6 @@ export default function App() {
           <VistaCategoria
             productos={productosFiltrados}
             onOpen={abrirProducto}
-            onVolver={() => setVista("catalogo")}
           />
         )}
 
@@ -422,7 +411,6 @@ export default function App() {
           <VistaOfertas
             productos={productosFiltrados}
             onOpen={abrirProducto}
-            onVolver={() => setVista("catalogo")}
           />
         )}
 
