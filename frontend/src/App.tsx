@@ -348,8 +348,6 @@ export default function App() {
         {vista === "pedidos" && usuario && (
           <VistaPedidos
             clienteId={Number(usuario.ID)}
-            onVolver={() => setVista("catalogo")}
-            onCerrarSesion={cerrarSesion}
             onIrAPagarPedido={(pedido) => {
               setPedidoCreado(pedido);
               setVista("pagoPedido");
