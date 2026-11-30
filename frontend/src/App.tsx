@@ -212,7 +212,19 @@ export default function App() {
             />
           </div>
 
-          <h2>Diversiones CASE</h2>
+          <button
+            type="button"
+            className="logo_titulo"
+            onClick={() => {
+              setProductoSeleccionado(null);
+              setIrARenta(false);
+              setMostrarCarrito(false);
+              setBusqueda("");
+              setVista("catalogo");
+            }}
+          >
+            <h2>Diversiones CASE</h2>
+          </button>
 
           <div className="busqueda">
             <BarraBusqueda texto={busqueda} onCambiarTexto={setBusqueda} />
