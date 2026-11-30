@@ -21,7 +21,13 @@ const campos: { clave: keyof typeof formVacio; etiqueta: string }[] = [
   { clave: "Detalles", etiqueta: "Detalles" },
 ];
 
-function VistaDirecciones({ clienteId }: { clienteId: number }) {
+function VistaDirecciones({
+  clienteId,
+  onVolver,
+}: {
+  clienteId: number;
+  onVolver?: () => void;
+}) {
   const [direcciones, setDirecciones] = useState<Direccion[]>([]);
   const [error, setError] = useState("");
   const [version, setVersion] = useState(0);
@@ -156,6 +162,12 @@ function VistaDirecciones({ clienteId }: { clienteId: number }) {
 
   return (
     <main className="cuenta_pagina">
+      {onVolver && (
+        <button type="button" className="form_volver" onClick={onVolver}>
+          ← Volver al checkout
+        </button>
+      )}
+
       <h1>Direcciones</h1>
 
       {error && <p className="form_mensaje">{error}</p>}

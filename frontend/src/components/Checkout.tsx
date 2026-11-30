@@ -18,7 +18,6 @@ interface CheckoutProps {
   clienteId: number;
   carrito: ItemCarrito[];
   onIrADirecciones: () => void;
-  onVolver: () => void;
   onPedidoCompletado: () => void;
   onPedidoForaneo: (datos: {
     direccion: Direccion;
@@ -66,7 +65,6 @@ export default function Checkout({
   clienteId,
   carrito,
   onIrADirecciones,
-  onVolver,
   onPedidoCompletado,
   onPedidoForaneo,
 }: CheckoutProps) {
@@ -195,95 +193,108 @@ export default function Checkout({
     }
   }
 
-  return (
-    <section className="checkout_vista">
-      <button type="button" onClick={onVolver}>
-        ← Volver al catálogo
-      </button>
+    return (
+    <main className="form_pagina">
+      <div className="form_tarjeta checkout_tarjeta">
+        <h2>Checkout</h2>
 
-      <h2>Checkout</h2>
-
-      {cargandoDir ? (
-        <p>Cargando direcciones...</p>
-      ) : (
-        <form onSubmit={manejarSubmit}>
-          <div>
-            <label htmlFor="direccion">Dirección de envío:</label>
+        {cargandoDir ? (
+          <p>Cargando direcciones...</p>
+        ) : (
+          <form onSubmit={manejarSubmit}>
             {direcciones.length === 0 ? (
               <div>
                 <p>No tienes direcciones guardadas.</p>
-                <button type="button" onClick={onIrADirecciones}>
+                <button
+                  type="button"
+                  className="btn_secundario"
+                  onClick={onIrADirecciones}
+                >
                   Añadir dirección
                 </button>
               </div>
             ) : (
               <>
-                <select
-                  id="direccion"
-                  value={direccionId}
-                  onChange={(e) => setDireccionId(Number(e.target.value))}
-                >
-                  {direcciones.map((dir) => (
-                    <option key={dir.ID_Direccion} value={dir.ID_Direccion}>
-                      {dir.Alias} — {dir.Calle_Numero}, {dir.Colonia}, C.P.{" "}
-                      {dir.Codigo_Postal} ({dir.esLosMochis ? "Los Mochis" : "Foráneo"})
-                    </option>
-                  ))}
-                </select>
-                <button type="button" onClick={onIrADirecciones}>
-                  Añadir otra dirección
+                <label className="form_campo">
+                  Dirección de envío
+                  <select
+                    value={direccionId}
+                    onChange={(e) => setDireccionId(Number(e.target.value))}
+                  >
+                    {direcciones.map((dir) => (
+                      <option key={dir.ID_Direccion} value={dir.ID_Direccion}>
+                        {dir.Alias} — {dir.Calle_Numero}, {dir.Colonia}, C.P.{" "}
+                        {dir.Codigo_Postal} ({dir.esLosMochis ? "Los Mochis" : "Foráneo"})
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <button type="button" className="form_link" onClick={onIrADirecciones}>
+                  + Añadir otra dirección
                 </button>
               </>
             )}
-          </div>
 
-          {esForaneo && (
-            <p className="aviso_foraneo">
-              Esta dirección está fuera de Los Mochis. Continúa para contactar
-              al gestor de pedidos por WhatsApp.
-            </p>
-          )}
+            {esForaneo && (
+              <p className="form_mensaje">
+                Esta dirección está fuera de Los Mochis. Continúa para contactar
+                al gestor de pedidos por WhatsApp.
+              </p>
+            )}
 
-          <div>
-            <label htmlFor="fecha-renta">Fecha:</label>
-            <input
-              id="fecha-renta"
-              type="date"
-              value={fecha}
-              onChange={(e) => setFecha(e.target.value)}
-              required
-            />
+            <div className="checkout_fila">
+              <label className="form_campo">
+                Fecha
+                <input
+                  type="date"
+                  value={fecha}
+                  onChange={(e) => setFecha(e.target.value)}
+                  required
+                />
+              </label>
 
-            <label htmlFor="hora-renta">Hora:</label>
-            <input
-              id="hora-renta"
-              type="time"
-              value={hora}
-              onChange={(e) => setHora(e.target.value)}
-              required
-            />
-          </div>
+              <label className="form_campo">
+                Hora
+                <input
+                  type="time"
+                  value={hora}
+                  onChange={(e) => setHora(e.target.value)}
+                  required
+                />
+              </label>
+            </div>
 
-        <div className="resumen_totales">
-          <p>Subtotal: ${subtotal.toFixed(2)}</p>
-          <p>Envío: {envio === 0 ? "Gratis" : `$${Number(envio).toFixed(2)}`}</p>
-          <strong>Total: ${total.toFixed(2)}</strong>
-        </div>
+            <div className="resumen_totales">
+              <p>
+                <span>Subtotal</span>
+                <span>${subtotal.toFixed(2)}</span>
+              </p>
+              <p>
+                <span>Envío</span>
+                <span>{envio === 0 ? "Gratis" : `$${Number(envio).toFixed(2)}`}</span>
+              </p>
+              <p className="resumen_total">
+                <span>Total</span>
+                <span>${total.toFixed(2)}</span>
+              </p>
+            </div>
 
-          {errorMsg && <p>{errorMsg}</p>}
+            {errorMsg && <p className="form_mensaje">{errorMsg}</p>}
 
-          <button
-            type="submit"
-            disabled={enviando || !direccionSeleccionada || carrito.length === 0}
-          >
-            {enviando
-              ? "Confirmando..."
-              : esForaneo
-                ? "Continuar a pedido foráneo"
-                : "Confirmar pedido"}
-          </button>
-        </form>
-      )}
-    </section>
+            <button
+              type="submit"
+              className="btnComprar"
+              disabled={enviando || !direccionSeleccionada || carrito.length === 0}
+            >
+              {enviando
+                ? "Confirmando..."
+                : esForaneo
+                  ? "Continuar a pedido foráneo"
+                  : "Confirmar pedido"}
+            </button>
+          </form>
+        )}
+      </div>
+    </main>
   );
 }

@@ -37,6 +37,7 @@ export default function App() {
   const [productoSeleccionado, setProductoSeleccionado] = useState<Producto | null>(null);
   const [irARenta, setIrARenta] = useState(false);
   const [cargando, setCargando] = useState(true);
+  const [desdeCheckout, setDesdeCheckout] = useState(false);
   const [error, setError] = useState("");
   const [carrito, setCarrito] = useState<
     { producto: Producto; fechaRenta: Date; cantidad: number }[]
@@ -243,7 +244,10 @@ export default function App() {
               onCrearCuenta={() => setVista("crearCuenta")}
               onIniciarSesion={() => setVista("iniciarSesion")}
               onVerPerfil={() => setVista("perfil")}
-              onVerDirecciones={() => setVista("direcciones")}
+              onVerDirecciones={() => {
+                setDesdeCheckout(false);
+                setVista("direcciones");
+              }}
               onVerPedidos={() => setVista("pedidos")}
               onCerrarSesion={cerrarSesion}
             />
@@ -341,10 +345,20 @@ export default function App() {
 
         {vista === "perfil" && usuario && <VistaPerfil usuario={usuario} />}
 
-        {vista === "direcciones" && usuario && (
-          <VistaDirecciones clienteId={Number(usuario.ID)} />
+                {vista === "direcciones" && usuario && (
+          <VistaDirecciones
+            clienteId={Number(usuario.ID)}
+            onVolver={
+              desdeCheckout
+                ? () => {
+                    setDesdeCheckout(false);
+                    setVista("checkout");
+                  }
+                : undefined
+            }
+          />
         )}
-        
+
         {vista === "pedidos" && usuario && (
           <VistaPedidos
             clienteId={Number(usuario.ID)}
@@ -440,8 +454,10 @@ export default function App() {
           <Checkout
             clienteId={Number(usuario.ID)}
             carrito={carrito}
-            onIrADirecciones={() => setVista("direcciones")}
-            onVolver={() => setVista("catalogo")}
+            onIrADirecciones={() => {
+              setDesdeCheckout(true);
+              setVista("direcciones");
+            }}
             onPedidoCompletado={() => {
               setCarrito([]);
               setVista("pedidos");
@@ -452,6 +468,7 @@ export default function App() {
             }}
           />
         )}
+        
 
         {vista === "pedidoForaneo" && (
           <VistaPedidoForaneo

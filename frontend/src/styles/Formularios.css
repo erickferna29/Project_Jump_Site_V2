@@ -206,3 +206,45 @@
   margin: 0 0 4px;
   color: #ffffff;
 }
+
+/* ---------- Checkout ---------- */
+.checkout_tarjeta {
+  max-width: 460px;
+}
+
+.checkout_tarjeta .form_link {
+  margin: -4px 0 18px;
+}
+
+.checkout_fila {
+  display: flex;
+  gap: 12px;
+}
+
+.checkout_fila .form_campo {
+  flex: 1;
+}
+
+.resumen_totales {
+  margin: 8px 0 20px;
+  padding-top: 16px;
+  border-top: 1px solid rgba(255, 255, 255, 0.15);
+}
+
+.form_tarjeta .resumen_totales p {
+  display: flex;
+  justify-content: space-between;
+  margin: 0 0 8px;
+}
+
+.form_tarjeta .resumen_totales .resumen_total {
+  margin-top: 12px;
+  font-size: 18px;
+  font-weight: 700;
+  color: #ffffff;
+}
+
+.cuenta_pagina .form_volver {
+  display: block;
+  margin-bottom: 14px;
+}
