@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import Anuncio from "./components/Anuncio";
 import "./styles/Style1.css";
 import "./styles/BarraSup.css";
+import "./styles/Footer.css";
 import { TarjetaProducto } from "./components/TarjetaProducto";
 import { DetalleProducto } from "./components/DetalleProducto";
 import type { Producto } from "./components/Interfaces/producto";
@@ -28,6 +29,7 @@ import VistaPedidoForaneo from "./components/VistaPedidoForaneo";
 import RecuperarPassword from "./components/RecuperarPassword";
 import RestablecerPassword from "./components/RestablecerPassword";
 import { AiOutlineShoppingCart } from "react-icons/ai";
+import { FaInstagram, FaFacebook } from "react-icons/fa";
 
 export default function App() {
   const [productos, setProductos] = useState<Producto[]>([]);
@@ -528,21 +530,27 @@ export default function App() {
       </main>
 
       <footer className="footer_redes">
-        <a
-          href="https://www.instagram.com/diversiones_case?knvt=MWFtY29xcG8wOXBzdA=="
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          Instagram
-        </a>
-        <a
-          href="https://www.facebook.com/share/19rJY3epYu/"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          Facebook
-        </a>
-        <h3>®Todos los Derechos Reservados 2026</h3>
+        <div className="footer_iconos">
+          <a
+            className="btn_icono"
+            href="https://www.instagram.com/diversiones_case?knvt=MWFtY29xcG8wOXBzdA=="
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="Instagram"
+          >
+            <FaInstagram size={24} />
+          </a>
+          <a
+            className="btn_icono"
+            href="https://www.facebook.com/share/19rJY3epYu/"
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="Facebook"
+          >
+            <FaFacebook size={24} />
+          </a>
+        </div>
+        <p>®Todos los Derechos Reservados 2026</p>
       </footer>
     </>
   );
