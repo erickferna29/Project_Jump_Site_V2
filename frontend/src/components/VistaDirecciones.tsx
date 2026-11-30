@@ -21,13 +21,7 @@ const campos: { clave: keyof typeof formVacio; etiqueta: string }[] = [
   { clave: "Detalles", etiqueta: "Detalles" },
 ];
 
-function VistaDirecciones({
-  clienteId,
-  onVolver,
-}: {
-  clienteId: number;
-  onVolver: () => void;
-}) {
+function VistaDirecciones({ clienteId }: { clienteId: number }) {
   const [direcciones, setDirecciones] = useState<Direccion[]>([]);
   const [error, setError] = useState("");
   const [version, setVersion] = useState(0);
@@ -131,63 +125,101 @@ function VistaDirecciones({
     }
   }
 
-  return (
-    <main>
-      <button onClick={onVolver}>← Volver</button>
-
-      <h1>Direcciones</h1>
-
-      {error && <p>{error}</p>}
-
-      {mostrarForm ? (
-        <section>
+  if (mostrarForm) {
+    return (
+      <main className="form_pagina">
+        <div className="form_tarjeta">
           <h2>{editandoId ? "Editar dirección" : "Agregar dirección"}</h2>
 
           {campos.map(({ clave, etiqueta }) => (
-            <div key={clave}>
-              <label>{etiqueta}</label>
-              <br />
+            <label key={clave} className="form_campo">
+              {etiqueta}
               <input
                 value={form[clave]}
                 onChange={(e) => setForm({ ...form, [clave]: e.target.value })}
               />
-            </div>
+            </label>
           ))}
 
-          <button onClick={guardar}>Guardar</button>
-          <button onClick={cerrarForm}>Cancelar</button>
-        </section>
-      ) : (
-        <section>
-          {direcciones.length === 0 && <p>No tienes direcciones guardadas.</p>}
+          {error && <p className="form_mensaje">{error}</p>}
 
+          <button type="button" className="btnComprar" onClick={guardar}>
+            Guardar
+          </button>
+          <button type="button" className="form_link" onClick={cerrarForm}>
+            Cancelar
+          </button>
+        </div>
+      </main>
+    );
+  }
+
+  return (
+    <main className="cuenta_pagina">
+      <h1>Direcciones</h1>
+
+      {error && <p className="form_mensaje">{error}</p>}
+
+      {direcciones.length === 0 ? (
+        <p>No tienes direcciones guardadas.</p>
+      ) : (
+        <div className="cuenta_lista">
           {direcciones.map((d) => (
-            <div key={d.ID_Direccion}>
+            <article key={d.ID_Direccion} className="form_tarjeta">
               <h3>{d.Alias}</h3>
               <p>
-                {d.Calle_Numero}, {d.Colonia}, C.P. {d.Codigo_Postal}
+                {d.Calle_Numero}, {d.Colonia}
               </p>
+              <p>C.P. {d.Codigo_Postal}</p>
               <p>{d.Tipo_Edificio}</p>
-              <p>{d.Detalles}</p>
+              {d.Detalles && <p>{d.Detalles}</p>}
 
-              {confirmandoId === d.ID_Direccion ? (
-                <>
-                  <span>¿Eliminar esta dirección? </span>
-                  <button onClick={() => eliminar(d.ID_Direccion)}>Sí</button>
-                  <button onClick={() => setConfirmandoId(null)}>No</button>
-                </>
-              ) : (
-                <>
-                  <button onClick={() => abrirEditar(d)}>Editar</button>
-                  <button onClick={() => setConfirmandoId(d.ID_Direccion)}>Eliminar</button>
-                </>
-              )}
-            </div>
+              <div className="cuenta_acciones">
+                {confirmandoId === d.ID_Direccion ? (
+                  <>
+                    <span>¿Eliminar esta dirección?</span>
+                    <button
+                      type="button"
+                      className="btn_secundario"
+                      onClick={() => eliminar(d.ID_Direccion)}
+                    >
+                      Sí
+                    </button>
+                    <button
+                      type="button"
+                      className="btn_secundario"
+                      onClick={() => setConfirmandoId(null)}
+                    >
+                      No
+                    </button>
+                  </>
+                ) : (
+                  <>
+                    <button
+                      type="button"
+                      className="btn_secundario"
+                      onClick={() => abrirEditar(d)}
+                    >
+                      Editar
+                    </button>
+                    <button
+                      type="button"
+                      className="btn_secundario"
+                      onClick={() => setConfirmandoId(d.ID_Direccion)}
+                    >
+                      Eliminar
+                    </button>
+                  </>
+                )}
+              </div>
+            </article>
           ))}
-
-          <button onClick={abrirNueva}>Agregar dirección</button>
-        </section>
+        </div>
       )}
+
+      <button type="button" className="btnComprar" onClick={abrirNueva}>
+        Agregar dirección
+      </button>
     </main>
   );
 }

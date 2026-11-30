@@ -1,11 +1,9 @@
 import { useState } from "react";
 
 function IniciarSesion({
-  onVolver,
   onExito,
   onOlvide,
 }: {
-  onVolver: () => void;
   onExito: () => void;
   onOlvide: () => void;
 }) {
@@ -54,38 +52,39 @@ function IniciarSesion({
     }
   }
 
-  return (
-    <main>
-      <button onClick={onVolver}>← Volver</button>
+    return (
+    <main className="form_pagina">
+      <div className="form_tarjeta">
 
-      <h2>Iniciar sesión</h2>
+        <h2>Iniciar sesión</h2>
 
-      <div>
-        <label>Correo</label>
-        <br />
-        <input
-          type="email"
-          value={correo}
-          onChange={(e) => setCorreo(e.target.value)}
-        />
+        <label className="form_campo">
+          Correo
+          <input
+            type="email"
+            value={correo}
+            onChange={(e) => setCorreo(e.target.value)}
+          />
+        </label>
+
+        <label className="form_campo">
+          Contraseña
+          <input
+            type="password"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+          />
+        </label>
+
+        {mensaje && <p className="form_mensaje">{mensaje}</p>}
+
+        <button type="button" className="btnComprar" onClick={entrar}>
+          Entrar
+        </button>
+        <button type="button" className="form_link" onClick={onOlvide}>
+          ¿Olvidaste tu contraseña?
+        </button>
       </div>
-
-      <div>
-        <label>Contraseña</label>
-        <br />
-        <input
-          type="password"
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-        />
-      </div>
-
-      {mensaje && <p>{mensaje}</p>}
-
-      <button onClick={entrar}>Entrar</button>
-      <button type="button" onClick={onOlvide}>
-        ¿Olvidaste tu contraseña?
-      </button>
     </main>
   );
 }

@@ -1,0 +1,176 @@
+.form_pagina {
+  display: flex;
+  justify-content: center;
+  padding: 20px 0;
+}
+
+.form_tarjeta {
+  width: 100%;
+  max-width: 400px;
+  padding: 28px;
+  border-radius: 14px;
+  background: #2c312d;
+  color: #ffffff;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.35);
+}
+
+.form_tarjeta h2 {
+  margin: 8px 0 20px;
+  font-size: 24px;
+}
+
+.form_tarjeta h3 {
+  margin: 24px 0 14px;
+  font-size: 18px;
+}
+
+.form_tarjeta p {
+  margin: 0 0 16px;
+  font-size: 14px;
+  color: #c9cec9;
+}
+
+.form_tarjeta strong {
+  color: #ffffff;
+}
+
+.form_campo {
+  display: block;
+  margin-bottom: 16px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.form_campo input {
+  display: block;
+  width: 100%;
+  margin-top: 6px;
+  padding: 11px 14px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  background: #ffffff;
+  color: #0c0e09;
+  font-size: 15px;
+  font-weight: 400;
+  font-family: inherit;
+  outline: none;
+}
+
+.form_campo input:focus {
+  border-color: #84cc16;
+  box-shadow: 0 0 0 3px rgba(132, 204, 22, 0.3);
+}
+
+.form_tarjeta .form_mensaje,
+.cuenta_pagina .form_mensaje {
+  margin: 0 0 16px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.1);
+  color: #ffffff;
+}
+
+.form_tarjeta .form_nivel {
+  margin: -8px 0 16px;
+  font-size: 13px;
+}
+
+.form_tarjeta .btnComprar {
+  width: 100%;
+}
+
+.form_volver,
+.form_link {
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: #84cc16;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.form_volver:hover,
+.form_link:hover {
+  text-decoration: underline;
+}
+
+.form_link {
+  display: block;
+  margin: 14px auto 0;
+}
+
+@media (max-width: 600px) {
+  .form_tarjeta {
+    padding: 20px;
+  }
+}
+
+.form_tarjeta .btnComprar,
+.cuenta_pagina .btnComprar {
+  background: #84cc16;
+}
+
+.form_tarjeta .btnComprar:hover:not(:disabled),
+.cuenta_pagina .btnComprar:hover:not(:disabled) {
+  background: #65a30d;
+}
+
+.cuenta_pagina {
+  max-width: 1000px;
+  margin: 0 auto;
+}
+
+.catalogo .cuenta_pagina h1 {
+  text-align: left;
+  margin-bottom: 24px;
+}
+
+.cuenta_pagina .btnComprar {
+  margin-top: 24px;
+}
+
+.cuenta_lista {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 20px;
+}
+
+.cuenta_lista .form_tarjeta {
+  max-width: none;
+  padding: 20px;
+}
+
+.cuenta_lista .form_tarjeta h3 {
+  margin: 0 0 10px;
+}
+
+.cuenta_lista .form_tarjeta p {
+  margin: 0 0 6px;
+}
+
+.cuenta_acciones {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.cuenta_acciones span {
+  font-size: 14px;
+  color: #c9cec9;
+}
+
+.btn_secundario {
+  padding: 8px 14px;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  border-radius: 8px;
+  background: transparent;
+  color: #ffffff;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.btn_secundario:hover {
+  background: rgba(255, 255, 255, 0.12);
+}

@@ -30,28 +30,36 @@ function RecuperarPassword({ onVolver }: { onVolver: () => void }) {
     }
   }
 
-  return (
-    <main>
-      <button onClick={onVolver}>← Volver</button>
+    return (
+    <main className="form_pagina">
+      <div className="form_tarjeta">
+        <button type="button" className="form_volver" onClick={onVolver}>
+          ← Volver
+        </button>
 
-      <h2>Recuperar contraseña</h2>
-      <p>Escribe el correo de tu cuenta y te enviaremos un enlace para cambiarla.</p>
+        <h2>Recuperar contraseña</h2>
+        <p>Escribe el correo de tu cuenta y te enviaremos un enlace para cambiarla.</p>
 
-      <div>
-        <label>Correo</label>
-        <br />
-        <input
-          type="email"
-          value={correo}
-          onChange={(e) => setCorreo(e.target.value)}
-        />
+        <label className="form_campo">
+          Correo
+          <input
+            type="email"
+            value={correo}
+            onChange={(e) => setCorreo(e.target.value)}
+          />
+        </label>
+
+        {mensaje && <p className="form_mensaje">{mensaje}</p>}
+
+        <button
+          type="button"
+          className="btnComprar"
+          onClick={enviar}
+          disabled={enviando}
+        >
+          {enviando ? "Enviando..." : "Enviar enlace"}
+        </button>
       </div>
-
-      {mensaje && <p>{mensaje}</p>}
-
-      <button onClick={enviar} disabled={enviando}>
-        {enviando ? "Enviando..." : "Enviar enlace"}
-      </button>
     </main>
   );
 }

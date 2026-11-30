@@ -6,11 +6,9 @@ const ordenCategorias = ["Brincolin", "Juegos", "Mobiliario"];
 function VistaCategoria({
   productos,
   onOpen,
-  onVolver,
 }: {
   productos: Producto[];
   onOpen: (producto: Producto, irARenta?: boolean) => void;
-  onVolver: () => void;
 }) {
   const posicion = (categoria: string) => {
     const i = ordenCategorias.indexOf(categoria);
@@ -23,8 +21,6 @@ function VistaCategoria({
 
   return (
     <main>
-      <button onClick={onVolver}>← Volver</button>
-
       {categorias.map((categoria) => (
         <section key={categoria}>
           <h1>{categoria}</h1>

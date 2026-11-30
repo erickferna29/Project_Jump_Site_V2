@@ -51,45 +51,53 @@ function RestablecerPassword({
 
   if (listo) {
     return (
-      <main>
-        <h2>Contraseña actualizada</h2>
-        <p>{mensaje}</p>
-        <button onClick={onIrAIniciarSesion}>Iniciar sesión</button>
+      <main className="form_pagina">
+        <div className="form_tarjeta">
+          <h2>Contraseña actualizada</h2>
+          <p>{mensaje}</p>
+          <button type="button" className="btnComprar" onClick={onIrAIniciarSesion}>
+            Iniciar sesión
+          </button>
+        </div>
       </main>
     );
   }
 
   return (
-    <main>
-      <button onClick={onVolver}>← Volver</button>
+    <main className="form_pagina">
+      <div className="form_tarjeta">
+        <button type="button" className="form_volver" onClick={onVolver}>
+          ← Volver
+        </button>
 
-      <h2>Nueva contraseña</h2>
+        <h2>Nueva contraseña</h2>
 
-      <div>
-        <label>Nueva contraseña</label>
-        <br />
-        <input
-          type="password"
-          value={nueva}
-          onChange={(e) => setNueva(e.target.value)}
-        />
+        <label className="form_campo">
+          Nueva contraseña
+          <input
+            type="password"
+            value={nueva}
+            onChange={(e) => setNueva(e.target.value)}
+          />
+        </label>
+
+        {nueva && <p className="form_nivel">Seguridad: {nivelPassword(nueva)}</p>}
+
+        <label className="form_campo">
+          Repetir contraseña
+          <input
+            type="password"
+            value={repetir}
+            onChange={(e) => setRepetir(e.target.value)}
+          />
+        </label>
+
+        {mensaje && <p className="form_mensaje">{mensaje}</p>}
+
+        <button type="button" className="btnComprar" onClick={guardar}>
+          Guardar
+        </button>
       </div>
-
-      {nueva && <p>Seguridad: {nivelPassword(nueva)}</p>}
-
-      <div>
-        <label>Repetir contraseña</label>
-        <br />
-        <input
-          type="password"
-          value={repetir}
-          onChange={(e) => setRepetir(e.target.value)}
-        />
-      </div>
-
-      {mensaje && <p>{mensaje}</p>}
-
-      <button onClick={guardar}>Guardar</button>
     </main>
   );
 }
