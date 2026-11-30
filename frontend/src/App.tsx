@@ -27,6 +27,7 @@ import VistaProductosAdmin from "./components/VistaProductosAdmin";
 import VistaPedidoForaneo from "./components/VistaPedidoForaneo";
 import RecuperarPassword from "./components/RecuperarPassword";
 import RestablecerPassword from "./components/RestablecerPassword";
+import { AiOutlineShoppingCart } from "react-icons/ai";
 
 export default function App() {
   const [productos, setProductos] = useState<Producto[]>([]);
@@ -191,6 +192,7 @@ export default function App() {
   const usuarioGuardado = localStorage.getItem("usuario");
   const usuario = usuarioGuardado ? JSON.parse(usuarioGuardado) : null;
   const terminoBusqueda = busqueda.trim().toLowerCase();
+  const cantidadCarrito = carrito.reduce((acc, item) => acc + item.cantidad, 0);
   const productosFiltrados = productos.filter((producto) => {
     if (!terminoBusqueda) return true;
     return (
@@ -205,6 +207,7 @@ export default function App() {
         <BarraSuperior>
           <div className="menu_lateral">
             <MenuLateral
+              onInicio={() => setVista("catalogo")}
               onCategorias={() => setVista("categoria")}
               onOfertas={() => setVista("ofertas")}
               onPanelAdmin={() => setVista("panelAdmin")}
@@ -244,11 +247,19 @@ export default function App() {
           </div>
 
           <div className="carrito">
-            <button type="button" onClick={() => setMostrarCarrito((prev) => !prev)}>
-              Carrito ({carrito.reduce((acc, item) => acc + item.cantidad, 0)})
+            <button
+              type="button"
+              className="btn_icono"
+              aria-label={`Carrito, ${cantidadCarrito} productos`}
+              onClick={() => setMostrarCarrito((prev) => !prev)}
+            >
+              <AiOutlineShoppingCart size={26} />
+              {cantidadCarrito > 0 && (
+                <span className="carrito_contador">{cantidadCarrito}</span>
+              )}
             </button>
             {mostrarCarrito && (
-              <div>
+              <div className="carrito_panel">
                 {carrito.length === 0 ? (
                   <p>Carrito vacío</p>
                 ) : (

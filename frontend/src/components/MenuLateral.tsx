@@ -1,6 +1,8 @@
 import { useState } from "react";
+import { FiMenu, FiX } from "react-icons/fi";
 
 interface MenuLateralProps {
+  onInicio: () => void;
   onCategorias: () => void;
   onOfertas: () => void;
   onPanelAdmin?: () => void;
@@ -8,6 +10,7 @@ interface MenuLateralProps {
 }
 
 function MenuLateral({
+  onInicio,
   onCategorias,
   onOfertas,
   onPanelAdmin,
@@ -15,44 +18,59 @@ function MenuLateral({
 }: MenuLateralProps) {
   const [abierto, setAbierto] = useState(false);
 
+  const opciones = [
+    { texto: "Inicio", accion: onInicio },
+    { texto: "Categorías", accion: onCategorias },
+    { texto: "Ofertas Especiales", accion: onOfertas },
+    ...(rol === "admin" && onPanelAdmin
+      ? [{ texto: "Panel de Admins", accion: onPanelAdmin }]
+      : []),
+  ];
+
   return (
     <div>
-      <button type="button" onClick={() => setAbierto(!abierto)}>
-        Menu
+      <button
+        type="button"
+        className="btn_icono"
+        aria-label="Abrir menú"
+        aria-expanded={abierto}
+        onClick={() => setAbierto(true)}
+      >
+        <FiMenu size={26} />
       </button>
 
       {abierto && (
-        <div>
-          <button
-            onClick={() => {
-              onCategorias();
-              setAbierto(false);
-            }}
-          >
-            Categorias
-          </button>
+        <>
+          <div className="menu_fondo" onClick={() => setAbierto(false)} />
 
-          <button
-            onClick={() => {
-              onOfertas();
-              setAbierto(false);
-            }}
-          >
-            Ofertas
-          </button>
+          <aside className="menu_panel">
+            <div className="menu_panel_cabecera">
+              <button
+                type="button"
+                className="btn_icono"
+                aria-label="Cerrar menú"
+                onClick={() => setAbierto(false)}
+              >
+                <FiX size={24} />
+              </button>
+            </div>
 
-          {rol === "admin" && onPanelAdmin && (
-            <button
-              type="button"
-              onClick={() => {
-                onPanelAdmin();
-                setAbierto(false);
-              }}
-            >
-              Panel de Admins
-            </button>
-          )}
-        </div>
+            <nav>
+              {opciones.map((opcion) => (
+                <button
+                  key={opcion.texto}
+                  type="button"
+                  onClick={() => {
+                    opcion.accion();
+                    setAbierto(false);
+                  }}
+                >
+                  {opcion.texto}
+                </button>
+              ))}
+            </nav>
+          </aside>
+        </>
       )}
     </div>
   );
