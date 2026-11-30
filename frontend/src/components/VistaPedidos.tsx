@@ -9,12 +9,10 @@ interface PedidoConPago extends Pedido {
 
 function VistaPedidos({
   clienteId,
-  onVolver,
   onCerrarSesion,
   onIrAPagarPedido,
 }: {
   clienteId: number;
-  onVolver: () => void;
   onCerrarSesion?: () => void;
   onIrAPagarPedido?: (pedido: { Num_Pedido: number; Total: number }) => void;
 }) {
@@ -50,58 +48,61 @@ function VistaPedidos({
   }, [clienteId]);
 
   return (
-    <main>
-      <button type="button" onClick={onVolver}>
-        ← Volver
-      </button>
+    <main className="cuenta_pagina">
+      <h1>Pedidos</h1>
+
+      {error && (
+        <p className="form_mensaje">No se pudieron cargar los pedidos: {error}</p>
+      )}
+      {!error && pedidos.length === 0 && <p>Aún no tienes pedidos.</p>}
+
+      <div className="cuenta_lista">
+        {pedidos.map((p) => {
+          const estadoPago = p.estado_pago ?? "pendiente";
+          const envioNum = Number(p.Envio) || 0;
+
+          return (
+            <article key={p.Num_Pedido} className="form_tarjeta">
+              <h3>Pedido #{p.Num_Pedido}</h3>
+              <span className="etiqueta_estado">{estadoPago}</span>
+
+              <p>
+                Fecha: {p.Fecha} {p.hora}
+              </p>
+              <p>Dirección de envío: {p.Direccion_Envio}</p>
+              <p>Envío: {envioNum === 0 ? "Gratis" : `$${envioNum}`}</p>
+              <p>
+                <strong>Total: ${p.Total}</strong>
+              </p>
+              {p.metodo_pago && <p>Método de pago: {p.metodo_pago}</p>}
+
+              {onIrAPagarPedido &&
+                (estadoPago === "pendiente" || estadoPago === "rechazado") && (
+                  <button
+                    type="button"
+                    className="btnComprar"
+                    onClick={() =>
+                      onIrAPagarPedido({
+                        Num_Pedido: p.Num_Pedido,
+                        Total: Number(p.Total),
+                      })
+                    }
+                  >
+                    {estadoPago === "rechazado"
+                      ? "Reenviar comprobante"
+                      : "Subir comprobante"}
+                  </button>
+                )}
+            </article>
+          );
+        })}
+      </div>
+
       {onCerrarSesion && (
-        <button type="button" onClick={onCerrarSesion}>
+        <button type="button" className="btn_secundario" onClick={onCerrarSesion}>
           Cerrar sesión
         </button>
       )}
-
-      <h1>Pedidos</h1>
-
-      {error && <p>No se pudieron cargar los pedidos: {error}</p>}
-      {!error && pedidos.length === 0 && <p>Aún no tienes pedidos.</p>}
-
-      {pedidos.map((p) => {
-        const estadoPago = p.estado_pago ?? "pendiente";
-        const envioNum = Number(p.Envio) || 0;
-
-        return (
-          <div key={p.Num_Pedido}>
-            <h3>Pedido #{p.Num_Pedido}</h3>
-            <p>
-              Fecha: {p.Fecha} {p.hora}
-            </p>
-            <p>Dirección de envío: {p.Direccion_Envio}</p>
-            <p>Envío: {envioNum === 0 ? "Gratis" : `$${envioNum}`}</p>
-            <p>Total: ${p.Total}</p>
-            <p>
-              Estado de pago: <strong>{estadoPago}</strong>
-            </p>
-            {p.metodo_pago && <p>Método de pago: {p.metodo_pago}</p>}
-
-            {onIrAPagarPedido &&
-              (estadoPago === "pendiente" || estadoPago === "rechazado") && (
-                <button
-                  type="button"
-                  onClick={() =>
-                    onIrAPagarPedido({
-                      Num_Pedido: p.Num_Pedido,
-                      Total: Number(p.Total),
-                    })
-                  }
-                >
-                  {estadoPago === "rechazado"
-                    ? "Reenviar comprobante"
-                    : "Subir comprobante"}
-                </button>
-              )}
-          </div>
-        );
-      })}
     </main>
   );
 }

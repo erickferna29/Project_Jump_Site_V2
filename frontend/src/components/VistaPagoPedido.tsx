@@ -84,54 +84,54 @@ function VistaPagoPedido({
     }
   }
 
-  return (
-    <main>
-      <h1>Pago del Pedido #{numPedido}</h1>
-      <p>
-        Total a pagar: <strong>${Number(total).toFixed(2)}</strong>
-      </p>
+    return (
+    <main className="form_pagina">
+      <div className="form_tarjeta">
+        <h2>Pago del Pedido #{numPedido}</h2>
+        <p>
+          Total a pagar: <strong>${Number(total).toFixed(2)}</strong>
+        </p>
 
-      <h2>Datos para depósito o transferencia</h2>
-      <p>Banco: BBVA</p>
-      <p>CLABE: 012730000000000000</p>
-      <p>Concepto: Pedido #{numPedido}</p>
-
-      <form onSubmit={enviarComprobante}>
-        <label htmlFor="metodo-pago">Método de pago:</label>
-        <select
-          id="metodo-pago"
-          value={metodoPago}
-          onChange={(e) => setMetodoPago(e.target.value)}
-        >
-          <option value="Transferencia electrónica">Transferencia electrónica</option>
-          <option value="Depósito en efectivo">Depósito en efectivo</option>
-        </select>
-
-        <div>
-          <label htmlFor="comprobante-archivo">
-            Subir comprobante (imagen o PDF):{" "}
-          </label>
-          <input
-            id="comprobante-archivo"
-            type="file"
-            accept="image/*,application/pdf"
-            onChange={manejarArchivo}
-          />
+        <h3>Datos para depósito o transferencia</h3>
+        <div className="pago_datos">
+          <p>Banco: BBVA</p>
+          <p>CLABE: 012730000000000000</p>
+          <p>Concepto: Pedido #{numPedido}</p>
         </div>
 
-        {archivoNombre && <p>Archivo seleccionado: {archivoNombre}</p>}
-        {error && <p>{error}</p>}
-        {mensaje && <p>{mensaje}</p>}
+        <form onSubmit={enviarComprobante}>
+          <label className="form_campo">
+            Método de pago
+            <select
+              value={metodoPago}
+              onChange={(e) => setMetodoPago(e.target.value)}
+            >
+              <option value="Transferencia electrónica">Transferencia electrónica</option>
+              <option value="Depósito en efectivo">Depósito en efectivo</option>
+            </select>
+          </label>
 
-        <div>
-          <button type="submit" disabled={enviando}>
+          <label className="form_campo">
+            Subir comprobante (imagen o PDF)
+            <input
+              type="file"
+              accept="image/*,application/pdf"
+              onChange={manejarArchivo}
+            />
+          </label>
+
+          {archivoNombre && <p>Archivo seleccionado: {archivoNombre}</p>}
+          {error && <p className="form_mensaje">{error}</p>}
+          {mensaje && <p className="form_mensaje">{mensaje}</p>}
+
+          <button type="submit" className="btnComprar" disabled={enviando}>
             {enviando ? "Enviando..." : "Enviar comprobante"}
           </button>
-          <button type="button" onClick={onVolverPedidos}>
+          <button type="button" className="form_link" onClick={onVolverPedidos}>
             Subir comprobante después
           </button>
-        </div>
-      </form>
+        </form>
+      </div>
     </main>
   );
 }
