@@ -34,7 +34,6 @@
   display: flex;
 }
 
-/* ---------- Búsqueda ---------- */
 .busqueda {
   flex: 1;
   min-width: 120px;
@@ -69,7 +68,6 @@
   cursor: pointer;
 }
 
-/* ---------- Íconos (usuario y carrito) ---------- */
 .usuario,
 .carrito {
   position: relative;
@@ -109,7 +107,6 @@
   font-weight: 700;
 }
 
-/* ---------- Desplegables ---------- */
 .menu_usuario,
 .carrito_panel {
   position: absolute;
@@ -174,4 +171,48 @@
   .barra_sup h2 {
     display: none;
   }
+}
+
+.menu_fondo {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.5);
+  z-index: 1200;
+}
+
+.menu_panel {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 260px;
+  max-width: 80vw;
+  height: 100vh;
+  padding: 16px;
+  background: #2c312d;
+  box-shadow: 8px 0 24px rgba(0, 0, 0, 0.35);
+  overflow-y: auto;
+  z-index: 1300;
+}
+
+.menu_panel_cabecera {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: 12px;
+}
+
+.menu_panel nav button {
+  display: block;
+  width: 100%;
+  padding: 12px 14px;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: #ffffff;
+  font-size: 15px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.menu_panel nav button:hover {
+  background: rgba(255, 255, 255, 0.12);
 }

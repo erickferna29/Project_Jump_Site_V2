@@ -199,6 +199,7 @@ export default function App() {
         <BarraSuperior>
           <div className="menu_lateral">
             <MenuLateral
+              onInicio={() => setVista("catalogo")}
               onCategorias={() => setVista("categoria")}
               onOfertas={() => setVista("ofertas")}
               onPanelAdmin={() => setVista("panelAdmin")}
