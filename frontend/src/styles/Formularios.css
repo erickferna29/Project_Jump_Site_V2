@@ -358,3 +358,56 @@
   background: #ffffff;
   object-fit: contain;
 }
+
+/* ---------- Orden manual (admin) ---------- */
+.orden_tarjeta {
+  max-width: 560px;
+}
+
+.linea_producto {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.linea_producto select,
+.linea_producto input {
+  padding: 11px 14px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  background: #ffffff;
+  color: #0c0e09;
+  font-size: 15px;
+  font-family: inherit;
+  outline: none;
+}
+
+.linea_producto select {
+  flex: 1;
+  min-width: 0;
+}
+
+.linea_producto input {
+  width: 80px;
+}
+
+.linea_producto select:focus,
+.linea_producto input:focus {
+  border-color: #84cc16;
+  box-shadow: 0 0 0 3px rgba(132, 204, 22, 0.3);
+}
+
+.form_check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 16px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.form_check input {
+  width: auto;
+}

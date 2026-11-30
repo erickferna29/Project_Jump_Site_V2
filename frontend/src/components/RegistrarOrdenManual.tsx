@@ -178,178 +178,189 @@ function RegistrarOrdenManual({
     }
   }
 
-  return (
-    <main>
-      <button type="button" onClick={onVolver}>
-        ← Volver
-      </button>
+    return (
+    <main className="form_pagina">
+      <div className="form_tarjeta orden_tarjeta">
+        <button type="button" className="form_volver" onClick={onVolver}>
+          ← Volver
+        </button>
 
-      <h1>Registrar Orden Manual (Admin)</h1>
-      <p>Para apartados o rentas tomadas por WhatsApp o en persona.</p>
+        <h2>Registrar orden manual</h2>
+        <p>Para apartados o rentas tomadas por WhatsApp o en persona.</p>
 
-      {cargandoDatos && <p>Cargando clientes y productos...</p>}
-      {error && <p>{error}</p>}
-      {mensaje && <p>{mensaje}</p>}
+        {cargandoDatos && <p>Cargando clientes y productos...</p>}
+        {error && <p className="form_mensaje">{error}</p>}
+        {mensaje && <p className="form_mensaje">{mensaje}</p>}
 
-      {!cargandoDatos && (
-        <form onSubmit={manejarSubmit}>
-          <div>
-            <label htmlFor="cliente-manual">Cliente: </label>
-            <select
-              id="cliente-manual"
-              value={clienteId}
-              onChange={(e) => manejarCambioCliente(e.target.value)}
-            >
-              {clientes.map((c) => (
-                <option key={c.ID} value={c.ID}>
-                  {c.Nombre} {c.Num_cel ? `(${c.Num_cel})` : ""}
-                </option>
-              ))}
-            </select>
-          </div>
-
-          <div>
-            <label htmlFor="fecha-manual">Fecha del evento: </label>
-            <input
-              id="fecha-manual"
-              type="date"
-              value={fecha}
-              onChange={(e) => setFecha(e.target.value)}
-              required
-            />
-
-            <label htmlFor="hora-manual">Hora: </label>
-            <input
-              id="hora-manual"
-              type="time"
-              value={hora}
-              onChange={(e) => setHora(e.target.value)}
-              required
-            />
-          </div>
-
-          <div>
-            <label htmlFor="direccion-manual">Dirección de envío: </label>
-            <input
-              id="direccion-manual"
-              type="text"
-              value={direccionEnvio}
-              onChange={(e) => setDireccionEnvio(e.target.value)}
-              placeholder="Calle, número, colonia..."
-              required
-            />
-          </div>
-
-          <h3>Productos / inflables / mobiliario</h3>
-          {lineas.map((linea, idx) => (
-            <div key={idx}>
+        {!cargandoDatos && (
+          <form onSubmit={manejarSubmit}>
+            <label className="form_campo">
+              Cliente
               <select
-                value={linea.ID_Producto}
-                onChange={(e) =>
-                  actualizarLinea(idx, "ID_Producto", Number(e.target.value))
-                }
+                value={clienteId}
+                onChange={(e) => manejarCambioCliente(e.target.value)}
               >
-                {productos.map((p) => (
-                  <option key={p.ID} value={p.ID}>
-                    {p.Nombre} (${Number(p.Precio).toFixed(2)})
+                {clientes.map((c) => (
+                  <option key={c.ID} value={c.ID}>
+                    {c.Nombre} {c.Num_cel ? `(${c.Num_cel})` : ""}
                   </option>
                 ))}
               </select>
-
-              <input
-                type="number"
-                min={1}
-                value={linea.Cantidad}
-                onChange={(e) =>
-                  actualizarLinea(idx, "Cantidad", Number(e.target.value))
-                }
-                style={{ width: "70px", marginLeft: "8px" }}
-              />
-
-              {lineas.length > 1 && (
-                <button
-                  type="button"
-                  onClick={() => quitarLinea(idx)}
-                  style={{ marginLeft: "8px" }}
-                >
-                  Quitar
-                </button>
-              )}
-            </div>
-          ))}
-
-          <button type="button" onClick={agregarLinea} style={{ marginTop: "8px" }}>
-            + Agregar producto
-          </button>
-
-          <div style={{ marginTop: "12px" }}>
-            <label htmlFor="envio-manual">Costo de envío ($): </label>
-            <input
-              id="envio-manual"
-              type="number"
-              min={0}
-              step="0.01"
-              value={envio}
-              onChange={(e) => setEnvio(e.target.value)}
-            />
-          </div>
-
-          <div style={{ marginTop: "8px" }}>
-            <label>
-              <input
-                type="checkbox"
-                checked={usarTotalManual}
-                onChange={(e) => setUsarTotalManual(e.target.checked)}
-              />{" "}
-              Ajustar total manualmente
             </label>
-            {usarTotalManual && (
+
+            <div className="checkout_fila">
+              <label className="form_campo">
+                Fecha del evento
+                <input
+                  type="date"
+                  value={fecha}
+                  onChange={(e) => setFecha(e.target.value)}
+                  required
+                />
+              </label>
+
+              <label className="form_campo">
+                Hora
+                <input
+                  type="time"
+                  value={hora}
+                  onChange={(e) => setHora(e.target.value)}
+                  required
+                />
+              </label>
+            </div>
+
+            <label className="form_campo">
+              Dirección de envío
+              <input
+                type="text"
+                value={direccionEnvio}
+                onChange={(e) => setDireccionEnvio(e.target.value)}
+                placeholder="Calle, número, colonia..."
+                required
+              />
+            </label>
+
+            <h3>Productos / inflables / mobiliario</h3>
+            {lineas.map((linea, idx) => (
+              <div key={idx} className="linea_producto">
+                <select
+                  value={linea.ID_Producto}
+                  onChange={(e) =>
+                    actualizarLinea(idx, "ID_Producto", Number(e.target.value))
+                  }
+                >
+                  {productos.map((p) => (
+                    <option key={p.ID} value={p.ID}>
+                      {p.Nombre} (${Number(p.Precio).toFixed(2)})
+                    </option>
+                  ))}
+                </select>
+
+                <input
+                  type="number"
+                  min={1}
+                  value={linea.Cantidad}
+                  onChange={(e) =>
+                    actualizarLinea(idx, "Cantidad", Number(e.target.value))
+                  }
+                />
+
+                {lineas.length > 1 && (
+                  <button
+                    type="button"
+                    className="btn_secundario"
+                    onClick={() => quitarLinea(idx)}
+                  >
+                    Quitar
+                  </button>
+                )}
+              </div>
+            ))}
+
+            <button type="button" className="form_link" onClick={agregarLinea}>
+              + Agregar producto
+            </button>
+
+            <label className="form_campo">
+              Costo de envío ($)
               <input
                 type="number"
                 min={0}
                 step="0.01"
-                value={totalManual}
-                onChange={(e) => setTotalManual(e.target.value)}
-                placeholder={totalCalculado.toFixed(2)}
-                style={{ marginLeft: "8px" }}
+                value={envio}
+                onChange={(e) => setEnvio(e.target.value)}
               />
-            )}
-            <p>
-              <strong>Total a registrar: ${Number(totalFinal).toFixed(2)}</strong>
-            </p>
-          </div>
-
-          <div>
-            <label htmlFor="estado-pago-manual">Estado de pago inicial: </label>
-            <select
-              id="estado-pago-manual"
-              value={estadoPago}
-              onChange={(e) => setEstadoPago(e.target.value)}
-            >
-              <option value="pagado">pagado</option>
-              <option value="pendiente">pendiente</option>
-              <option value="en_revision">en_revision</option>
-              <option value="rechazado">rechazado</option>
-            </select>
-
-            <label htmlFor="metodo-pago-manual" style={{ marginLeft: "12px" }}>
-              Método / canal:
             </label>
-            <input
-              id="metodo-pago-manual"
-              type="text"
-              value={metodoPago}
-              onChange={(e) => setMetodoPago(e.target.value)}
-            />
-          </div>
 
-          <div style={{ marginTop: "16px" }}>
-            <button type="submit" disabled={enviando}>
+            <label className="form_check">
+              <input
+                type="checkbox"
+                checked={usarTotalManual}
+                onChange={(e) => setUsarTotalManual(e.target.checked)}
+              />
+              Ajustar total manualmente
+            </label>
+
+            {usarTotalManual && (
+              <label className="form_campo">
+                Total manual
+                <input
+                  type="number"
+                  min={0}
+                  step="0.01"
+                  value={totalManual}
+                  onChange={(e) => setTotalManual(e.target.value)}
+                  placeholder={totalCalculado.toFixed(2)}
+                />
+              </label>
+            )}
+
+            <div className="resumen_totales">
+              <p>
+                <span>Subtotal</span>
+                <span>${subtotalCalculado.toFixed(2)}</span>
+              </p>
+              <p>
+                <span>Envío</span>
+                <span>${(Number(envio) || 0).toFixed(2)}</span>
+              </p>
+              <p className="resumen_total">
+                <span>Total a registrar</span>
+                <span>${Number(totalFinal).toFixed(2)}</span>
+              </p>
+            </div>
+
+            <div className="checkout_fila">
+              <label className="form_campo">
+                Estado de pago inicial
+                <select
+                  value={estadoPago}
+                  onChange={(e) => setEstadoPago(e.target.value)}
+                >
+                  <option value="pagado">pagado</option>
+                  <option value="pendiente">pendiente</option>
+                  <option value="en_revision">en revisión</option>
+                  <option value="rechazado">rechazado</option>
+                </select>
+              </label>
+
+              <label className="form_campo">
+                Método / canal
+                <input
+                  type="text"
+                  value={metodoPago}
+                  onChange={(e) => setMetodoPago(e.target.value)}
+                />
+              </label>
+            </div>
+
+            <button type="submit" className="btnComprar" disabled={enviando}>
               {enviando ? "Guardando orden..." : "Registrar orden manual"}
             </button>
-          </div>
-        </form>
-      )}
+          </form>
+        )}
+      </div>
     </main>
   );
 }
