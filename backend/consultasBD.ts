@@ -818,6 +818,152 @@ app.post("/api/auth/restablecer", async (req, res) => {
   }
 });
 
+// Listar clientes para seleccionar en orden manual (Admin)
+app.get("/api/clientes", async (_req, res) => {
+  try {
+    const result = await pool.query(
+      `SELECT "ID", "Nombre", "Num_cel", "Correo", "Direccion"
+       FROM "Clientes"
+       ORDER BY "Nombre" ASC`
+    );
+    return res.json(result.rows);
+  } catch (error) {
+    console.error("Error al consultar clientes:", error);
+    return res.status(500).json({ error: "Error al consultar clientes" });
+  }
+});
+
+// Registrar orden manual desde el panel de admin (WhatsApp / en persona)
+app.post("/api/admin/pedidos-manuales", async (req, res) => {
+  const {
+    Fecha,
+    hora,
+    Direccion_Envio,
+    Envio,
+    Total,
+    ID_Cliente,
+    id_admin,
+    estado_pago,
+    metodo_pago,
+    comprobante_url,
+    items,
+  } = req.body;
+
+  if (!Fecha || !hora || !Direccion_Envio || !ID_Cliente) {
+    return res.status(400).json({
+      error: "Fecha, hora, dirección de envío y cliente son obligatorios",
+    });
+  }
+
+  if (!Array.isArray(items) || items.length === 0) {
+    return res.status(400).json({
+      error: "Debes agregar al menos un producto a la orden",
+    });
+  }
+
+  const estadosPermitidos = ["pendiente", "en_revision", "pagado", "rechazado"];
+  const estadoFinal = estadosPermitidos.includes(String(estado_pago))
+    ? String(estado_pago)
+    : "pagado";
+
+  const client = await pool.connect();
+
+  try {
+    await client.query("BEGIN");
+
+    // Validar disponibilidad por fecha cuando la orden entra como 'pagado'
+    if (estadoFinal === "pagado") {
+      for (const item of items) {
+        const idProd = Number(item.ID_Producto);
+        const cantPedida = Math.max(1, Number(item.Cantidad) || 1);
+
+        const prodRes = await client.query(
+          `SELECT "Nombre", "Stock" FROM "Productos" WHERE "ID" = $1`,
+          [idProd]
+        );
+
+        if (prodRes.rows.length === 0) {
+          await client.query("ROLLBACK");
+          return res.status(404).json({ error: `Producto #${idProd} no encontrado` });
+        }
+
+        const stockTotal = Math.max(1, Number(prodRes.rows[0].Stock) || 1);
+
+        const ocupadosRes = await client.query(
+          `SELECT COALESCE(SUM(dp."Cantidad"), 0) AS reservado
+           FROM "Detalle_Pedido" dp
+           INNER JOIN "Pedidos" p ON p."Num_Pedido" = dp."Num_Pedido"
+           WHERE dp."ID_Producto" = $1
+             AND p."Fecha" = $2
+             AND p.estado_pago = 'pagado'`,
+          [idProd, Fecha]
+        );
+
+        const reservado = Number(ocupadosRes.rows[0].reservado) || 0;
+        const disponible = Math.max(0, stockTotal - reservado);
+
+        if (cantPedida > disponible) {
+          await client.query("ROLLBACK");
+          return res.status(409).json({
+            error: `Sin disponibilidad suficiente para "${prodRes.rows[0].Nombre}" el ${Fecha}. Disponibles: ${disponible}`,
+          });
+        }
+      }
+    }
+
+    const esPagado = estadoFinal === "pagado";
+
+    const pedidoResult = await client.query(
+      `INSERT INTO "Pedidos"
+        ("Fecha", "hora", "Direccion_Envio", "Envio", "Total", "ID_Cliente",
+         id_admin, estado_pago, metodo_pago, comprobante_url, fecha_pago)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, CASE WHEN $11 THEN NOW() ELSE NULL END)
+       RETURNING "Num_Pedido", to_char("Fecha", 'YYYY-MM-DD') AS "Fecha",
+                 "hora", "Direccion_Envio", "Envio", "Total", "ID_Cliente",
+                 id_admin, estado_pago, metodo_pago, fecha_pago`,
+      [
+        Fecha,
+        hora,
+        String(Direccion_Envio).trim(),
+        Number(Envio) || 0,
+        Number(Total) || 0,
+        Number(ID_Cliente),
+        id_admin ? Number(id_admin) : null,
+        estadoFinal,
+        metodo_pago ? String(metodo_pago).trim() : "Efectivo / WhatsApp",
+        comprobante_url ? String(comprobante_url).trim() : null,
+        esPagado,
+      ]
+    );
+
+    const pedidoCreado = pedidoResult.rows[0];
+
+    for (const item of items) {
+      await client.query(
+        `INSERT INTO "Detalle_Pedido" ("Num_Pedido", "ID_Producto", "Cantidad")
+         VALUES ($1, $2, $3)`,
+        [
+          pedidoCreado.Num_Pedido,
+          Number(item.ID_Producto),
+          Math.max(1, Number(item.Cantidad) || 1),
+        ]
+      );
+    }
+
+    await client.query("COMMIT");
+    return res.status(201).json({
+      message: "Orden manual registrada con éxito",
+      pedido: pedidoCreado,
+    });
+  } catch (error) {
+    await client.query("ROLLBACK");
+    console.error("Error al registrar orden manual:", error);
+    return res.status(500).json({ error: "Error al registrar la orden manual" });
+  } finally {
+    client.release();
+  }
+});
+
 // Apuntar a un puerto
 const PORT = process.env.PORT || 4000;
 app.listen(PORT, () => {
