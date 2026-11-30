@@ -164,8 +164,8 @@ body {
   height: 34px;
   display: grid;
   place-items: center;
-  background: #ef4444;
-  color: #ffffff;
+  background: transparent ;
+  color: #000000;
   border: 0;
   border-radius: 8px;
   font-size: 16px;
@@ -176,7 +176,7 @@ body {
 }
 
 .cerrar_modal:hover {
-  background: #dc2626;
+  background: rgba(0, 0, 0, 0.12);
 }
 
 .columna_imagen {

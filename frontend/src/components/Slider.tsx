@@ -1,9 +1,11 @@
 import { useState } from "react";
+import "../styles/Style1.css";
+import "../styles/carrusel.css";
+
 
 const imagenes = [
   "/img/Avengers.png",
-  "/img/brincolin_lego.jpg",
-  "/img/brincolin_princesas1.jpg",
+  "/img/mesita.jpeg",
   "/img/Mixto.png",
 ];
 
@@ -19,10 +21,14 @@ function Slider() {
   }
 
   return (
-    <div>
-      <button onClick={anterior}>❮</button>
-      <img src={imagenes[actual]} alt={`Imagen ${actual + 1}`} width={400} />
-      <button onClick={siguiente}>❯</button>
+    <div className="carrusel_principal">
+      <button type="button" onClick={anterior} aria-label="Imagen anterior">
+        ❮
+      </button>
+      <img src={imagenes[actual]} alt={`Imagen ${actual + 1}`} />
+      <button type="button" onClick={siguiente} aria-label="Siguiente imagen">
+        ❯
+      </button>
     </div>
   );
 }
